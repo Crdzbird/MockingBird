@@ -56,8 +56,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "onnxruntime",
-            url: "https://github.com/Crdzbird/MockingBird/releases/download/onnxruntime-1.30.0-mockingbird.1/onnxruntime-mockingbird-1.30.0-apple.xcframework.zip",
-            checksum: "ae47f9335def0756ebec5687ac662b5535ea859aca8a82892151bc0216b78d7c"
+            url: "https://github.com/Crdzbird/MockingBird/releases/download/onnxruntime-1.32.0-mockingbird.1/onnxruntime-mockingbird-1.32.0-apple.xcframework.zip",
+            checksum: "414138fa85c413353a8af1aff57bc5a06bcb3d415c5c68d6c53c0179e06cf012"
         ),
         .target(
             name: "mockingbird_native",
