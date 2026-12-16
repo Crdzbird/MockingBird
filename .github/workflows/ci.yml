@@ -199,11 +199,16 @@ jobs:
           CHROME_EXECUTABLE="$GITHUB_WORKSPACE/scripts/chrome_fake_mic.sh" flutter test --platform chrome
 
   # ---------------------------------------------------------------------------
-  # Sanitizers: lock in the hardening so it cannot regress.
+  # Sanitizers: lock in the hardening so it cannot regress. They and the jobs
+  # below test nothing specific to macOS, whose runners are scarce, so they
+  # run on Linux.
   # ---------------------------------------------------------------------------
   sanitizers:
     name: ${{ matrix.name }}
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    env:
+      CC: clang
+      CXX: clang++
     strategy:
       fail-fast: false
       matrix:
@@ -285,7 +290,7 @@ jobs:
   # ---------------------------------------------------------------------------
   dart:
     name: analyze + test (Dart)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
@@ -308,7 +313,7 @@ jobs:
   # ---------------------------------------------------------------------------
   conformance:
     name: conformance (Go <-> Dart <-> Python)
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
