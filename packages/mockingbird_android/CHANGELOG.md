@@ -1,5 +1,6 @@
 ## 0.3.0
 
+- The plugin builds with the stable NDK r30 (30.0.16248370). It asked for 30.0.14904198, which is r30 beta 1 and carries a preview licence, so the build failed on machines that had not accepted it.
 - The plugin builds from the same source list and rules as the rest of the project instead of its own copy.
 - The engine is easier to follow: its shared state is grouped by concern under `src/state/`, the C ABI has one exception boundary (`src/api/guarded.hpp`), and the build rules are small modules shared by every platform build. The C ABI and the audio it produces are unchanged.
 - A call that runs out of memory now always reports `MOCKINGBIRD_ERR_NO_MEMORY`; most used to report `MOCKINGBIRD_ERR_INTERNAL`.

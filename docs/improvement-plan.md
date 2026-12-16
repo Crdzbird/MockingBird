@@ -46,7 +46,7 @@ Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
 | Silero VAD | 6.2 | 6.3, if accuracy holds on `bench/accuracy` |
 | libopus, RNNoise, libfvad, doctest | 1.6.1, 0.2, 1.0, 2.5.3 | already the newest releases |
 | Android Gradle Plugin, Gradle | 9.3.1, 9.8.0 | the newest Flutter supports |
-| Android NDK | 30.0.14904198 | the newest stable |
+| Android NDK | 30.0.14904198, which is r30 beta 1 | 30.0.16248370, the stable r30; done in phase 1 |
 | Emscripten | 6.0.13 | 7.0.5, if ONNX Runtime builds with it |
 | Dart packages | ffigen 22, material_ui 1.11 and others | newest |
 
