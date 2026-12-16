@@ -70,8 +70,10 @@ double cpu_seconds() {
 #else
 double cpu_seconds() {
     rusage ru{}; getrusage(RUSAGE_SELF, &ru);
-    return ru.ru_utime.tv_sec + ru.ru_utime.tv_usec * 1e-6 +
-           ru.ru_stime.tv_sec + ru.ru_stime.tv_usec * 1e-6;
+    const auto seconds = [](const timeval& t) {
+        return static_cast<double>(t.tv_sec) + static_cast<double>(t.tv_usec) * 1e-6;
+    };
+    return seconds(ru.ru_utime) + seconds(ru.ru_stime);
 }
 #endif
 

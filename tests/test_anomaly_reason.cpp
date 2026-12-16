@@ -93,7 +93,7 @@ TEST_CASE("Anomaly: every ANOMALY event carries a non-zero reason_mask") {
 
     for (int round = 0; round < 12; ++round) {
         push_n(g.e, loud, 4, ts);
-        push_n(g.e, sil, (round % 3) + 2, ts);
+        push_n(g.e, sil, static_cast<uint32_t>(round % 3) + 2, ts);
         push_n(g.e, loud, 3, ts);
         push_n(g.e, sil, 10, ts);
         drain_events();

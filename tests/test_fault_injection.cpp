@@ -97,7 +97,7 @@ TEST_CASE("Fault: flooding the packet queue with no draining drops-oldest and re
     for (int i = 0; i < 400; ++i) {
         REQUIRE(mockingbird_push_pcm(e, frame.data(), 320,
                                static_cast<uint64_t>(i) * 20'000ull) == MOCKINGBIRD_OK);
-        if ((i & 0x1Fu) == 0x1F) std::this_thread::sleep_for(std::chrono::milliseconds(15));
+        if (i % 32 == 31) std::this_thread::sleep_for(std::chrono::milliseconds(15));
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(80));
 
