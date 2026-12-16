@@ -13,8 +13,8 @@ void Worker::process_frame(uint64_t now_ts) {
 
     const Level level = LevelMeter::measure(scratch_.data(), frame_samples_);
     const bool  quiet = level.rms_dbfs < tunables_.silence_gate_dbfs;
-    e_->input_rms_dbfs.store(level.rms_dbfs, std::memory_order_relaxed);
-    e_->input_peak_dbfs.store(level.peak_dbfs, std::memory_order_relaxed);
+    e_->counters.input_rms_dbfs.store(level.rms_dbfs, std::memory_order_relaxed);
+    e_->counters.input_peak_dbfs.store(level.peak_dbfs, std::memory_order_relaxed);
 
     bank_.denoise(e_, scratch_.data(), frame_samples_, quiet);
     tap(scratch_.data());

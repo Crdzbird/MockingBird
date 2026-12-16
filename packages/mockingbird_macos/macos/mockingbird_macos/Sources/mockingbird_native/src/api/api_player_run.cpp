@@ -1,6 +1,7 @@
 // mockingbird_player_start, _pause, _resume and _stop. The lifecycle mutex
 // serialises them; the audio thread never takes it.
 #include "mockingbird/mockingbird.h"
+#include "api/guarded.hpp"
 #include "play/player.hpp"
 
 namespace {
@@ -19,7 +20,7 @@ void stop_output(mockingbird_player* p) {
 extern "C" {
 MOCKINGBIRD_API mockingbird_status_t mockingbird_player_start(mockingbird_player_t* p) {
     if (p == nullptr) return MOCKINGBIRD_ERR_INVALID_ARG;
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         std::lock_guard lk(p->lifecycle_mu);
         if (p->shared.started.load(std::memory_order_acquire)) return MOCKINGBIRD_ERR_ALREADY_RUNNING;
         mockingbird_status_t s = mockingbird::open_player_output(p);
@@ -30,9 +31,7 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_player_start(mockingbird_player
         p->shared.interrupted.store(false, std::memory_order_release);
         p->shared.started.store(true, std::memory_order_release);
         return MOCKINGBIRD_OK;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 MOCKINGBIRD_API mockingbird_status_t mockingbird_player_pause(mockingbird_player_t* p) {

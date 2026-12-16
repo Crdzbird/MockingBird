@@ -16,18 +16,18 @@ float gate_or(float v) { return v == 0.0f ? -60.0f : v; }
 
 void Tunables::load(const mockingbird_engine* e) {
     frame_ms_        = e->cfg.frame_ms;
-    seen_generation_ = e->tune_generation.load(std::memory_order_acquire);
+    seen_generation_ = e->tuning.generation.load(std::memory_order_acquire);
     apply(e->cfg);
 }
 
 bool Tunables::refresh(mockingbird_engine* e, Detector* vad, Detector* anomaly) {
-    const uint64_t gen = e->tune_generation.load(std::memory_order_acquire);
+    const uint64_t gen = e->tuning.generation.load(std::memory_order_acquire);
     if (gen == seen_generation_) return false;
     seen_generation_ = gen;
     mockingbird_config_t live;
     {
-        std::lock_guard lk(e->tune_mu);
-        live = e->live_cfg;
+        std::lock_guard lk(e->tuning.mu);
+        live = e->tuning.cfg;
     }
     apply(live);
     if (vad)     vad->retune(live);

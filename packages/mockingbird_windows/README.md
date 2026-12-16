@@ -9,15 +9,13 @@ depending on `mockingbird` includes it automatically.
 - The Mockingbird engine compiled from source with MSVC into `mockingbird.dll`:
   capture, RNNoise, libfvad, the anomaly gate, the Opus and Ogg Opus encoders,
   and the ONNX Runtime detectors (Silero VAD and YAMNet).
-- ONNX Runtime 1.30.0 for x64 or ARM64, downloaded from Microsoft's GitHub
-  release the first time the app builds and checked against the SHA-256
-  published for it. Only the headers, the import library and `onnxruntime.dll`
-  are extracted. The build needs network access once per build tree.
+- A reduced ONNX Runtime 1.30.0 for x64 or ARM64, linked into the engine library, so
+  the app carries no separate ONNX Runtime. The build downloads it from this
+  project's GitHub release once per build tree and checks its SHA-256.
 - Microphone capture through miniaudio's WASAPI backend.
 
-The DLLs sit next to the app's executable, which Windows searches before the
-system directories, so the bundled ONNX Runtime wins over any copy that ships
-with Windows. The Dart side reaches the C ABI through `DynamicLibrary.open`.
+The DLL sits next to the app's executable, and a copy of ONNX Runtime that ships
+with Windows is never loaded. The Dart side reaches the C ABI through `DynamicLibrary.open`.
 There are no platform channels.
 
 ## Requirements

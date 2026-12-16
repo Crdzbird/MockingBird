@@ -20,7 +20,7 @@ uint64_t ns_between(std::chrono::steady_clock::time_point a,
 
 void WorkerHealth::start(const mockingbird_engine* e) {
     win_start_  = clock::now();
-    drops_seen_ = e->frames_dropped_capture.load(std::memory_order_relaxed);
+    drops_seen_ = e->counters.frames_dropped_capture.load(std::memory_order_relaxed);
 }
 
 void WorkerHealth::begin_frame() { frame_t0_ = clock::now(); }
@@ -32,7 +32,7 @@ void WorkerHealth::end_frame(mockingbird_engine* e, uint64_t now_ts, Tunables& t
     const uint32_t us = static_cast<uint32_t>(ns / 1000u);
     if (us > max_frame_us_) {
         max_frame_us_ = us;
-        e->worker_max_frame_us.store(us, std::memory_order_relaxed);
+        e->counters.worker_max_frame_us.store(us, std::memory_order_relaxed);
     }
     const uint64_t window_ns = ns_between(win_start_, t1);
     if (window_ns < kHealthWindowNs) return;
@@ -45,14 +45,14 @@ void WorkerHealth::close_window(mockingbird_engine* e, uint64_t now_ts, Tunables
                                 uint64_t window_ns) {
     uint64_t ppm = (win_busy_ns_ * 1000000ull) / window_ns;
     if (ppm > 1000000ull) ppm = 1000000ull;
-    e->worker_busy_ppm.store(static_cast<uint32_t>(ppm), std::memory_order_relaxed);
+    e->counters.worker_busy_ppm.store(static_cast<uint32_t>(ppm), std::memory_order_relaxed);
 
-    const uint64_t drops_now = e->frames_dropped_capture.load(std::memory_order_relaxed);
+    const uint64_t drops_now = e->counters.frames_dropped_capture.load(std::memory_order_relaxed);
     const bool     dropped   = drops_now != drops_seen_;
     drops_seen_              = drops_now;
 
     if (!t.adaptive_on || !t.degrade.update(static_cast<uint32_t>(ppm), dropped)) return;
-    e->degradation_level.store(t.degrade.level(), std::memory_order_relaxed);
+    e->counters.degradation_level.store(t.degrade.level(), std::memory_order_relaxed);
     emit_event(e, make_event(MOCKINGBIRD_EVT_DEGRADATION, 0, now_ts, t.degrade.level(),
                              static_cast<float>(ppm) / 1000000.0f));
     MOCKINGBIRD_VLOG("degradation level now %u (busy %llu ppm%s)", t.degrade.level(),

@@ -9,9 +9,9 @@ depending on `mockingbird` includes it automatically.
 - The Mockingbird engine compiled from source into `libmockingbird.so`:
   capture, RNNoise, libfvad, the anomaly gate, the Opus and Ogg Opus encoders,
   and the ONNX Runtime detectors (Silero VAD and YAMNet).
-- ONNX Runtime 1.30.0 for x64 or arm64, downloaded from Microsoft's GitHub
-  release the first time the app builds and checked against the SHA-256
-  published for it. The build needs network access once per build tree.
+- A reduced ONNX Runtime 1.30.0 for x64 or arm64, linked into the engine library, so
+  the app carries no separate ONNX Runtime. The build downloads it from this
+  project's GitHub release once per build tree and checks its SHA-256.
 - Microphone capture through miniaudio, which uses PulseAudio when it is
   running and ALSA otherwise. Both are loaded at run time, so the app has no
   link-time audio dependency.

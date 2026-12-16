@@ -7,7 +7,8 @@ mockingbird_engine::mockingbird_engine(const mockingbird_config_t& c, size_t rin
                            size_t pool_capacity, size_t max_payload_bytes)
     : cfg(c),
       pcm_ring(ring_frames),
-      packets(pool_capacity, max_payload_bytes),
-      live_cfg(c) {}
+      packets(pool_capacity, max_payload_bytes) {
+    tuning.cfg = c;
+}
 
 mockingbird_engine::~mockingbird_engine() = default;

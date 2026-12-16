@@ -1,6 +1,7 @@
 // mockingbird_list_input_devices and mockingbird_set_input_device. Names and
 // ids longer than the record's fields are cut at a UTF-8 character boundary.
 #include "mockingbird/mockingbird.h"
+#include "api/guarded.hpp"
 #include "capture/capture_backend.hpp"
 #include "engine.hpp"
 
@@ -26,7 +27,7 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_list_input_devices(mockingbird_
                                                   uint32_t* out_count) {
     if (out_count == nullptr || (capacity > 0 && out == nullptr)) return MOCKINGBIRD_ERR_INVALID_ARG;
     *out_count = 0;
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         std::vector<mockingbird::InputDevice> devices;
         const mockingbird_status_t s = mockingbird::list_input_devices(backend, devices);
         if (s != MOCKINGBIRD_OK) return s;
@@ -39,24 +40,20 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_list_input_devices(mockingbird_
             d.is_default = devices[i].is_default ? 1 : 0;
         }
         return MOCKINGBIRD_OK;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 MOCKINGBIRD_API mockingbird_status_t mockingbird_set_input_device(mockingbird_engine_t* e,
                                                 const char* device_id) {
     if (e == nullptr) return MOCKINGBIRD_ERR_INVALID_ARG;
     if (device_id != nullptr && std::strlen(device_id) >= kField) return MOCKINGBIRD_ERR_INVALID_ARG;
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         std::lock_guard lk(e->lifecycle_mu);
         if (e->cfg.backend == MOCKINGBIRD_BACKEND_HOST_PCM) return MOCKINGBIRD_ERR_UNSUPPORTED;
         if (e->running.load(std::memory_order_acquire)) return MOCKINGBIRD_ERR_INVALID_STATE;
         e->input_device_id = device_id == nullptr ? std::string() : std::string(device_id);
         return MOCKINGBIRD_OK;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 }

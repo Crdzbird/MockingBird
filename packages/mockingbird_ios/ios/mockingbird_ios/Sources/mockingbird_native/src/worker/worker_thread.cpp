@@ -16,8 +16,7 @@ void driver_pump(mockingbird_engine*) noexcept {}
 
 void driver_stop(mockingbird_engine* e) {
     e->stop_requested.store(true, std::memory_order_release);
-    e->wake_count.fetch_add(1, std::memory_order_release);
-    e->wake_count.notify_one();
+    e->worker_wake.signal();
     if (e->worker_thread.joinable()) e->worker_thread.join();
 }
 

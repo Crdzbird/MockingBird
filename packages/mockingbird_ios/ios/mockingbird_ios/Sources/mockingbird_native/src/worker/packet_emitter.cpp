@@ -13,7 +13,7 @@ void PacketEmitter::init(mockingbird_engine* e, uint32_t frame_samples) {
 }
 
 void PacketEmitter::overrun(uint64_t now_ts) {
-    e_->packets_dropped.fetch_add(1, std::memory_order_relaxed);
+    e_->counters.packets_dropped.fetch_add(1, std::memory_order_relaxed);
     emit_event(e_, make_event(MOCKINGBIRD_EVT_OVERRUN, 0, now_ts));
 }
 
@@ -54,7 +54,7 @@ void PacketEmitter::commit(PacketPool::Slot* slot, int n, uint64_t now_ts, uint3
     if (n <= 0) {
         slot->size = 0;
         e_->packets.release_unused(slot);
-        if (n < 0) e_->packets_dropped.fetch_add(1, std::memory_order_relaxed);
+        if (n < 0) e_->counters.packets_dropped.fetch_add(1, std::memory_order_relaxed);
         return;
     }
     slot->codec         = e_->encoder->codec();
@@ -65,9 +65,9 @@ void PacketEmitter::commit(PacketPool::Slot* slot, int n, uint64_t now_ts, uint3
     slot->size          = static_cast<uint32_t>(n);
 
     const bool overran = e_->packets.commit(slot);
-    e_->packets_emitted.fetch_add(1, std::memory_order_relaxed);
+    e_->counters.packets_emitted.fetch_add(1, std::memory_order_relaxed);
     ++segment_pkt_index;
-    notify_host(e_);
+    e_->host_wake.signal();
     if (overran) overrun(now_ts);
 }
 

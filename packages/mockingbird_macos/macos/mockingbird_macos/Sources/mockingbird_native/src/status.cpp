@@ -1,6 +1,9 @@
 // Pure entry points: no allocation, no state, never throw.
 #include "mockingbird/mockingbird.h"
 
+#define MOCKINGBIRD_STR_(x) #x
+#define MOCKINGBIRD_STR(x) MOCKINGBIRD_STR_(x)
+
 extern "C" {
 MOCKINGBIRD_API const char* mockingbird_status_str(int s) {
     switch (s) {
@@ -19,6 +22,9 @@ MOCKINGBIRD_API const char* mockingbird_status_str(int s) {
     return "MOCKINGBIRD_UNKNOWN";
 }
 
-MOCKINGBIRD_API const char* mockingbird_version_string(void) { return "0.2.3"; }
+MOCKINGBIRD_API const char* mockingbird_version_string(void) {
+    return MOCKINGBIRD_STR(MOCKINGBIRD_VERSION_MAJOR) "." MOCKINGBIRD_STR(MOCKINGBIRD_VERSION_MINOR) "."
+           MOCKINGBIRD_STR(MOCKINGBIRD_VERSION_PATCH);
+}
 
 }
