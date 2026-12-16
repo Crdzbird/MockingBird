@@ -25,9 +25,8 @@ Both CocoaPods and Swift Package Manager are supported.
 | CocoaPods | 15.0 |
 | Swift Package Manager | 15.0 |
 
-With Swift Package Manager, ONNX Runtime is a reduced static xcframework
-pinned by checksum; with CocoaPods it is Microsoft's `onnxruntime-c` pod. Both
-read the `.ort` models the package uses.
+Both build the same sources and link the same reduced ONNX Runtime, a static
+xcframework pinned by checksum.
 
 ## Requirements
 

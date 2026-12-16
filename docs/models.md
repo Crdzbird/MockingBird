@@ -99,8 +99,7 @@ use the operators an openWakeWord classifier uses.
 | Platform | How it arrives |
 |---|---|
 | Android, Linux, Windows | one static library per ABI or architecture, downloaded at build time by `cmake/mockingbird_onnxruntime.cmake` and checked against its SHA-256 |
-| iOS and macOS with Swift Package Manager | a static xcframework, a binary target pinned by checksum |
-| iOS and macOS with CocoaPods | Microsoft's `onnxruntime-c` pod |
+| iOS and macOS | a static xcframework pinned by checksum: a binary target with Swift Package Manager, downloaded when the pod is installed with CocoaPods |
 | Web | linked into the WebAssembly module (see [building.md](building.md#building-for-the-web)) |
 
 The ONNX Runtime builds workflow (`.github/workflows/onnxruntime.yml`) makes

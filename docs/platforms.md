@@ -44,10 +44,10 @@ Package: `packages/mockingbird_android`.
 
 Packages: `packages/mockingbird_ios` and `packages/mockingbird_macos`.
 
-- CocoaPods: the podspec copies the C and C++ tree into the pod and compiles it
-  inline, so the symbols land in the host app. Linkage is static
-  (`use_frameworks! :linkage => :static`) because ONNX Runtime ships a static
-  xcframework.
+- CocoaPods: the podspec compiles the same files as the Swift package. It reads
+  the defines, header paths, exclusions and the ONNX Runtime URL and checksum
+  from `Package.swift`, and downloads the runtime into `Frameworks/` the first
+  time it is read. Static and dynamic `use_frameworks!` both work.
 - FFI symbol export. `DynamicLibrary.process()` searches the executable's
   dynamic symbol table. With static linkage the linker keeps only objects
   referenced at link time, and the C ABI is only referenced at runtime from
@@ -63,8 +63,7 @@ Packages: `packages/mockingbird_ios` and `packages/mockingbird_macos`.
   - Under SwiftPM the C engine is its own module, so `MockingbirdPlugin.swift`
     does `#if canImport(mockingbird_native) import mockingbird_native`.
   - ONNX Runtime is a binary target: the reduced static xcframework, pinned by
-    URL and checksum. The CocoaPods build uses Microsoft's `onnxruntime-c` pod
-    (`~> 1.30`, the newest version CocoaPods has), which reads the same `.ort` models. Both paths need iOS 15 and
+    URL and checksum. Both paths need iOS 15 and
     macOS 12.
 - Microphone capture. On iOS a RemoteIO unit cannot capture until an
   `AVAudioSession` with the record category is active; the Core Audio backend

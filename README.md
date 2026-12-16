@@ -206,5 +206,5 @@ dependencies are permissive-only, with no GPL or LGPL code:
 | CAM++ speaker embedding model | 3D-Speaker `speech_campplus_sv_zh_en_16k-common_advanced`, sherpa-onnx's export | Apache-2.0 |
 | LibriSpeech clips in `tests/fixtures` | test-clean | CC BY 4.0 |
 | openWakeWord mel spectrogram and speech embedding models | v0.5.1 release; the embedding model re-implements Google's `speech_embedding` | Apache-2.0 |
-| ONNX Runtime | 1.32.0, reduced and built by `.github/workflows/onnxruntime.yml` for the Flutter packages; CocoaPods `onnxruntime-c ~> 1.30`; Homebrew for the core build | MIT, linked rather than vendored |
+| ONNX Runtime | 1.32.0, reduced and built by `.github/workflows/onnxruntime.yml` for the Flutter packages; Homebrew for the core build | MIT, linked rather than vendored |
 | doctest | 2.5.3 | MIT, tests only |

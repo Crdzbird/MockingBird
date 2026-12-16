@@ -7,7 +7,7 @@
 // comes as a binary target: the reduced, static xcframework the ONNX Runtime
 // builds workflow publishes, checked against its checksum, which links into
 // the plugin and loads the bundled .ort models. The plugin keeps its podspec
-// too; the CocoaPods build uses Microsoft's onnxruntime-c pod instead.
+// too; the podspec reads its settings from this file.
 import PackageDescription
 
 let nonSourceExcludes: [String] = [

@@ -39,7 +39,7 @@ Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
 
 | Dependency | 0.2.3 | Target |
 |---|---|---|
-| ONNX Runtime, our reduced build | 1.30.0 | 1.32.0; CocoaPods stays on 1.30, the newest it has |
+| ONNX Runtime, our reduced build | 1.30.0 | 1.32.0, with CocoaPods too |
 | Oboe | 1.11.0 | 1.11.2 |
 | miniaudio | 0.11.25 | 0.11.26 |
 | PFFFT | Pommier's original | the maintained fork, 1.3.2 |

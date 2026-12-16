@@ -28,9 +28,7 @@ require File.expand_path(File.join('packages', 'flutter_tools', 'bin', 'podhelpe
 flutter_macos_podfile_setup
 
 target 'Runner' do
-  # ONNX Runtime ships as a STATIC xcframework; plain use_frameworks! makes
-  # CocoaPods reject it as a static transitive dependency. Link frameworks
-  # statically (mirrors the iOS Podfile).
+  # One static binary, like the Swift Package Manager build.
   use_frameworks! :linkage => :static
   use_modular_headers!
 

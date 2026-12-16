@@ -179,6 +179,10 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
       - name: Integration tests
         run: flutter test integration_test -d "$UDID"
+      - name: CocoaPods build
+        run: |
+          flutter config --no-enable-swift-package-manager
+          flutter build ios --simulator --debug
 
   # ---------------------------------------------------------------------------
   # The web package in Chrome with a synthetic microphone, on the committed
