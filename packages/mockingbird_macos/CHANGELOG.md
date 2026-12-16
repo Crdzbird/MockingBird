@@ -1,3 +1,7 @@
+## 0.6.0
+
+- The resamplers around noise suppression are 3.5 times faster.
+
 ## 0.5.0
 
 - With live capture, sound classification and speaker verification run on a thread of their own, so packets no longer wait behind them. The 99th percentile of a packet's delay with YAMNet on fell from 18 ms to about 1 ms on an M3 Max. `SPEAKER` events can now arrive shortly after `SEGMENT_END`; they still come from the worker and `stop` waits for them. Audio pushed by the host is processed as before, so offline output is unchanged.

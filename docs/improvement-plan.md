@@ -63,7 +63,7 @@ Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
 ## Phase 4: performance (0.6.0)
 
 - RNNoise's AVX2 kernels on x86 desktops, chosen at run time.
-- Resamplers without a modulo per tap, with bit-identical output.
+- Resamplers without a modulo per tap.
 - ONNX Runtime tensors bound once, not rebuilt for every inference.
 - Leaf FFI calls and no temporary native buffer per push in Dart; no
   allocation per audio quantum in the web worklet.
@@ -143,3 +143,30 @@ version numbers:
   unchanged.
 - The latency of the Core Audio and Oboe buffers depends on the device and is
   not measured here.
+
+### Phase 4: 0.6.0
+
+| | Before | After |
+|---|---|---|
+| RNNoise, with its resamplers | 2.25% of an M3 Max core | 0.64% |
+| Everything on, with Opus | 4.5% | 2.9% |
+| Resamplers, 16 to 48 kHz and back, per 20 ms | 19.8 us | 5.8 us |
+| Engine library, macOS arm64 | 6.6 MB | 2.5 MB |
+| Each web module | 9.2 MB | 5.1 MB |
+| `pushPcm`, `readPcm` in Dart | 0.12 us, 0.32 us | 0.04 us, 0.04 us |
+
+- Most of the gain was not in the plan. The engine shipped RNNoise's weights
+  twice, as float and as int8, and ran the float ones everywhere but on iOS and
+  macOS, where nothing changes. On LibriSpeech in ESC-50 noise both give the same
+  SI-SDR to 0.01 dB, so only the int8 weights remain.
+- The x86 kernels cut the cost of RNNoise alone by about 40% under Rosetta.
+  They are not measured on an x86 machine here.
+- The resamplers now sum in float, in four lanes, so their output is not
+  bit-identical: 0.08% of samples round to the next int16 value. The conformance
+  digest is unchanged.
+- The web capture worklet lost its place between blocks when it had to resample,
+  which made audio captured at 48 kHz 0.8% too long. A test against a direct
+  resampling of the whole signal now runs in CI.
+- Dropped after measuring: binding ONNX Runtime tensors once, flushing
+  denormals, and `-O3` for Apple builds. The figures are in
+  [performance.md](performance.md#measured-and-not-adopted).

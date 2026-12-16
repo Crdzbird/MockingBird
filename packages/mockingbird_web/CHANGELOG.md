@@ -1,3 +1,9 @@
+## 0.6.0
+
+- Capture keeps its place between blocks when the browser opens the microphone at a rate other than 16 kHz. Audio captured at 44.1, 48 or 96 kHz used to run up to 3% long, with small jumps between blocks.
+- The capture worklet copies nothing between blocks.
+- Each module is 5.1 MB instead of 9.2 MB, and noise suppression costs about a fifth less with SIMD.
+
 ## 0.5.0
 
 - Events and packets are delivered right after each chunk of audio instead of on a 50 ms timer.

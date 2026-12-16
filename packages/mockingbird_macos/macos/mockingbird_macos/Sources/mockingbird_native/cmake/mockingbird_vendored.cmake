@@ -4,14 +4,10 @@
 set(_tp "${MOCKINGBIRD_ROOT}/third_party")
 
 file(GLOB_RECURSE _mockingbird_fvad "${_tp}/libfvad/src/*.c")
-set(_mockingbird_rnnoise "")
-foreach(_name celt_lpc denoise kiss_fft pitch rnn nnet nnet_default
-              parse_lpcnet_weights rnnoise_data rnnoise_tables)
-  list(APPEND _mockingbird_rnnoise "${_tp}/rnnoise/src/${_name}.c")
-endforeach()
+include("${CMAKE_CURRENT_LIST_DIR}/mockingbird_rnnoise.cmake")
 set(MOCKINGBIRD_VENDORED_SOURCES
     ${_mockingbird_fvad} "${_tp}/pffft/pffft.c"
-    "${_tp}/pffft/pffft_common.c" ${_mockingbird_rnnoise})
+    "${_tp}/pffft/pffft_common.c")
 
 set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
@@ -24,7 +20,8 @@ add_subdirectory("${_tp}/opus" "${CMAKE_CURRENT_BINARY_DIR}/_opus" EXCLUDE_FROM_
 
 function(mockingbird_link_vendored target)
   set(_tp "${MOCKINGBIRD_ROOT}/third_party")
-  target_sources(${target} PRIVATE ${MOCKINGBIRD_VENDORED_SOURCES})
+  target_sources(${target} PRIVATE
+      ${MOCKINGBIRD_VENDORED_SOURCES} ${MOCKINGBIRD_RNNOISE_SOURCES})
   target_include_directories(${target} SYSTEM PRIVATE
       "${_tp}/miniaudio" "${_tp}/libfvad/include" "${_tp}/libfvad/src"
       "${_tp}/pffft" "${_tp}/rnnoise/include" "${_tp}/rnnoise/src")
@@ -38,4 +35,5 @@ function(mockingbird_link_vendored target)
   set_source_files_properties(${MOCKINGBIRD_VENDORED_SOURCES}
       "${MOCKINGBIRD_ROOT}/src/capture/miniaudio_impl.c"
       TARGET_DIRECTORY ${target} PROPERTIES COMPILE_FLAGS "${_quiet}")
+  mockingbird_rnnoise_properties(${target} "${_quiet}")
 endfunction()
