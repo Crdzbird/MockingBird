@@ -22,8 +22,7 @@ void keywordTests() {
     );
     engine.start();
     await push(engine, 150, amplitude: 9000);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    final stats = await engine.stats.first;
+    final stats = await statsWhen(engine, (s) => s.packetsEmitted == 150);
     expect(stats.framesCaptured, 150 * 320);
     expect(errors, isEmpty);
   });
