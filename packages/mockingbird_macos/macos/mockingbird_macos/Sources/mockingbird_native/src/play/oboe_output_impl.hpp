@@ -1,5 +1,6 @@
 // The Oboe output's stream and callbacks: a low-latency int16 output stream
-// with Oboe's resampler, so the player's rate plays on any device rate. A
+// with Oboe's resampler, so the player's rate plays on any device rate. Its
+// buffer starts at two bursts and Oboe's tuner grows it when one underruns. A
 // stream that disconnects (headphones, Bluetooth, USB) is reopened on the new
 // route from Oboe's error callback, where Oboe allows it. Each stream holds
 // the callbacks by shared_ptr, so Oboe's error thread, which keeps its stream
@@ -21,6 +22,7 @@ struct OboeOutput::Impl : public oboe::AudioStreamDataCallback,
                           public oboe::AudioStreamErrorCallback,
                           public std::enable_shared_from_this<OboeOutput::Impl> {
     std::shared_ptr<oboe::AudioStream> stream;
+    std::unique_ptr<oboe::LatencyTuner> tuner;
     OutputFormat                       fmt{};
     RenderCallback                     cb          = nullptr;
     void*                              user        = nullptr;
@@ -47,13 +49,16 @@ struct OboeOutput::Impl : public oboe::AudioStreamDataCallback,
         const std::shared_ptr<Impl> self = shared_from_this();
         b.setDataCallback(self);
         b.setErrorCallback(self);
-        return b.openStream(stream);
+        const oboe::Result opened = b.openStream(stream);
+        if (opened == oboe::Result::OK) tuner = std::make_unique<oboe::LatencyTuner>(*stream);
+        return opened;
     }
 
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream*, void* audioData, int32_t numFrames) override {
         if (audioData != nullptr && numFrames > 0) {
             cb(user, static_cast<int16_t*>(audioData), static_cast<uint32_t>(numFrames));
         }
+        if (tuner) tuner->tune();
         return oboe::DataCallbackResult::Continue;
     }
 

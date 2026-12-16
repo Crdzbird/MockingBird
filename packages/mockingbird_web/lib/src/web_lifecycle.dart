@@ -34,7 +34,10 @@ final class WebLifecycle {
       );
       h
         ..capture = capture
-        ..captureStarted = capture.start().catchError(_failed);
+        ..captureStarted = capture.start().catchError((Object e) {
+          _pending.add(const WebCaptureWorklet().errorEvent(e));
+          h.wake.signal();
+        });
     }
     return s;
   }
@@ -49,8 +52,4 @@ final class WebLifecycle {
   /// The next capture failure to report, if any.
   MockingbirdNativeEvent? takePending() =>
       _pending.isEmpty ? null : _pending.removeAt(0);
-
-  void _failed(Object error) {
-    _pending.add(const WebCaptureWorklet().errorEvent(error));
-  }
 }

@@ -125,3 +125,21 @@ version numbers:
   larger.
 - NDK r31 is a beta, so r30 stays. AGP 9.5 is newer than the Flutter tooling
   knows, so 9.4.1 is used.
+
+### Phase 3: 0.5.0
+
+| | Before | After |
+|---|---|---|
+| Packet delay with YAMNet on, p99 | 18.4 ms | 0.6 ms |
+| Packet delay with everything on, p99 | 18.9 ms | 1.1 ms |
+| Web events and packets | up to 50 ms late | right after each chunk |
+| Web playback lead | 120 ms | 40 to 250 ms, 60 ms at first |
+| Neural speech onset | | 13 ms sooner on average |
+
+- Opening speech on any single window looked free on the published benchmark.
+  Over all of ESC-50 it added 74% false starts, so the engine does that only
+  when the model is at least 90% sure, which adds 0.4%.
+- Pushed audio keeps the slow models inline, and the conformance digest is
+  unchanged.
+- The latency of the Core Audio and Oboe buffers depends on the device and is
+  not measured here.

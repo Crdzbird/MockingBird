@@ -14,7 +14,7 @@ Back to the [README](../README.md).
 
 ## How it works
 
-Three threads and two lock-free queues. Audio flows one way, and the two queues
+Three threads, a fourth for slow models, and two lock-free queues. Audio flows one way, and the two queues
 are the only coupling between real-time work and the host.
 
 ```mermaid
@@ -29,13 +29,18 @@ flowchart TB
         LVL --> RN["RNNoise (optional)"]
         RN --> VAD["Voice: libfvad or Silero"]
         RN --> ANO["Anomaly: RMS / flux / centroid z-scores"]
-        RN --> YAM["YAMNet: 521 AudioSet classes"]
         RN --> KWS["Keywords (optional)"]
         VAD --> SEG["Segmenter<br/>pre-roll, hangover"]
         ANO --> SEG
         SEG --> ENC["Encoder: Opus, Ogg Opus or PCM"]
-        SEG --> SPK["Speaker verification (optional)"]
     end
+
+    subgraph SLOW["T4: slow lane, live capture only"]
+        YAM["YAMNet: 521 AudioSet classes"]
+        SPK["Speaker verification (optional)"]
+    end
+    RN --> YAM
+    SEG --> SPK
 
     ENC --> POOL(["Packet pool<br/>bounded, drops oldest and reports OVERRUN"])
     SEG --> EVQ(["Event queue"])
@@ -61,7 +66,14 @@ flowchart TB
   meter, denoise, PCM tap, voice and anomaly detectors, sound classifier,
   keywords, segmenter, speaker verification, health accounting. Timestamps are
   computed from the frame index and the first capture time, so identical input
-  gives identical output on every run.
+  gives identical output on every run. During live capture it asks the system
+  for an audio thread's priority.
+- T4, the slow lane, runs the models that would hold up a frame: YAMNet, and
+  speaker verification with the loading of its model. T2 hands it a copy of the
+  audio, takes the result back and raises the event itself, so events still come
+  from one thread. An inference that is due while the last one runs is skipped
+  and counted. Pushed PCM has no T4: the models run inline on T2, which keeps
+  the output a function of the input alone.
 - T3, the host, drains at its own pace. A slow host never applies backpressure
   to T1 or T2; the packet pool drops the oldest packet and raises
   `MOCKINGBIRD_EVT_OVERRUN`.
@@ -130,7 +142,8 @@ counters it keeps are atomics any thread may read.
 
 With the HOST_PCM backend the same render step runs inside
 `mockingbird_player_read` on the host's thread. The web plays this way: Web Audio
-pulls 20 ms buffers and schedules them 120 ms ahead.
+pulls 20 ms buffers and schedules them 40 to 250 ms ahead, depending on how
+punctual the page's timers prove to be.
 
 `mockingbird_decoder_create` and `mockingbird_decoder_decode` are the bare
 decoder for a host that only wants PCM, with `mockingbird_decoder_conceal` for a
@@ -211,14 +224,15 @@ mockingbird_set_wake_port(engine, (mockingbird_post_cb)post_cobject, port);
 `capture_performance` chooses how the platform runs live capture. The values
 start with `MOCKINGBIRD_CAPTURE_PERFORMANCE_`:
 
-| Value | Android (Oboe) | Linux, Windows (miniaudio) |
-|---|---|---|
-| `DEFAULT` (0, the default) | `PerformanceMode::None`, the platform's normal path | low-latency profile |
-| `LOW_LATENCY` | `LowLatency`, AAudio MMAP where the device has it | low-latency profile |
-| `POWER_SAVING` | `PowerSaving`, large buffers | conservative profile |
+| Value | Android (Oboe) | iOS, macOS (Core Audio) | Linux, Windows (miniaudio) |
+|---|---|---|---|
+| `DEFAULT` (0, the default) | `PerformanceMode::None`, the platform's normal path | one engine frame on iOS, the device's own buffer on macOS | low-latency profile |
+| `LOW_LATENCY` | `LowLatency`, AAudio MMAP where the device has it | 5 ms buffers | low-latency profile |
+| `POWER_SAVING` | `PowerSaving`, large buffers | 60 ms buffers | conservative profile |
 
-Core Audio and `HOST_PCM` ignore the field. It is fixed for the engine's life,
-and `mockingbird_update_config` refuses a change.
+The Core Audio sizes are requests; the hardware uses the closest it has, and
+voice processing on macOS picks its own. `HOST_PCM` ignores the field. It is
+fixed for the engine's life, and `mockingbird_update_config` refuses a change.
 
 Version 0.2.2 always used `LOW_LATENCY`. On a Pixel 7 Pro running the camera at
 the same time it stalled the audio DSP (`VERY LATE! Force window jump` in logcat)

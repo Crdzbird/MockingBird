@@ -5,13 +5,15 @@
 #include "config_validation.hpp"
 #include "engine.hpp"
 #include "engine_events.hpp"
+#include "platform/thread_priority.hpp"
 
 namespace mockingbird {
 Worker::Worker(mockingbird_engine* e)
     : e_(e),
       frame_samples_(samples_per_frame(e->cfg)),
       scratch_(frame_samples_),
-      clock_(e->capture_clock.first_us, e->cfg.frame_ms) {
+      clock_(e->capture_clock.first_us, e->cfg.frame_ms),
+      lane_(e) {
     bank_.init(e);
     tunables_.load(e);
     segmenter_.init(e, frame_samples_);
@@ -31,11 +33,13 @@ void Worker::run() {
 }
 
 void Worker::finish() {
+    lane_.finish();
     segmenter_.finish(clock_.now());
 }
 
 bool Worker::drain_ring() {
     bool did_work = false;
+    lane_.collect();
     while (e_->pcm_ring.size_relaxed() >= frame_samples_) {
         if (e_->pcm_ring.pop(scratch_.data(), frame_samples_) < frame_samples_) break;
         did_work = true;
@@ -62,6 +66,7 @@ void Worker::tap(const int16_t* samples) {
 }
 
 void worker_loop(mockingbird_engine* e) noexcept {
+    if (e->capture_backend) raise_audio_thread_priority();
     try {
         Worker worker(e);
         worker.run();
