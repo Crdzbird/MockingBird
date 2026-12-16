@@ -58,7 +58,7 @@ Pod::Spec.new do |s|
     'Sources/third_party/miniaudio/miniaudio.h',
     'Sources/third_party/libfvad/include/*.h',
     'Sources/third_party/libfvad/src/**/*.{c,h}',
-    'Sources/third_party/pffft/*.{c,h}',
+    'Sources/third_party/pffft/**/*.{c,h}',
     'Sources/third_party/rnnoise/include/*.h',
     'Sources/third_party/rnnoise/src/*.{c,h}',
     'Sources/third_party/opus/include/*.h',

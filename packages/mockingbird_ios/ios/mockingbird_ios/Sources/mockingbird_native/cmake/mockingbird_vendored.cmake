@@ -10,7 +10,8 @@ foreach(_name celt_lpc denoise kiss_fft pitch rnn nnet nnet_default
   list(APPEND _mockingbird_rnnoise "${_tp}/rnnoise/src/${_name}.c")
 endforeach()
 set(MOCKINGBIRD_VENDORED_SOURCES
-    ${_mockingbird_fvad} "${_tp}/pffft/pffft.c" ${_mockingbird_rnnoise})
+    ${_mockingbird_fvad} "${_tp}/pffft/pffft.c"
+    "${_tp}/pffft/pffft_common.c" ${_mockingbird_rnnoise})
 
 set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)

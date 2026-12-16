@@ -71,6 +71,7 @@ let package = Package(
                 "apple",
                 "third_party/libfvad/src",
                 "third_party/pffft/pffft.c",
+                "third_party/pffft/pffft_common.c",
                 "third_party/rnnoise/src",
                 "third_party/opus/celt",
                 "third_party/opus/silk",
