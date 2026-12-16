@@ -1,0 +1,126 @@
+# Performance
+
+Back to the [README](../README.md).
+
+- [CPU cost](#cpu-cost)
+- [Latency](#latency)
+- [Settings that matter](#settings-that-matter)
+- [The web build](#the-web-build)
+- [Against other packages](#against-other-packages)
+- [Accuracy](#accuracy)
+- [Measured and not adopted](#measured-and-not-adopted)
+
+[building.md](building.md#benchmarks) says how to build and run the benchmarks.
+
+## CPU cost
+
+`bench_mockingbird` on a Release build, Apple M3 Max, one core, 16 kHz input:
+
+| Configuration | Share of one core |
+|---|---|
+| passthrough, fast VAD, anomaly gate | 0.01% |
+| Opus encode, complexity 5 | 0.36% |
+| neural VAD (Silero v6) | 0.61% |
+| RNNoise 0.2, full model, including the 16 to 48 kHz bridge | 2.52% |
+| YAMNet, 1000 ms cadence (default) | 1.69% |
+| everything on, with Opus | 4.92% |
+| everything on, quiet room at -75 dBFS | 0.44% |
+
+Keyword spotting was measured later, in a session where the rows above read
+higher (RNNoise 3.14%, Silero 0.65%, YAMNet 2.31%). In that run one
+keyword cost 2.65% of a core and four keywords 2.67%: the shared embedding
+model is nearly all of it, and each extra keyword adds about 8 microseconds per
+80 ms step. In a quiet room only the mel model runs, at 0.34%. On a Pixel 7 Pro
+one keyword costs 2.7% of a core.
+
+Expect roughly three times these figures on a recent iPhone and five to eight
+times on a mid-range Android phone.
+
+The cost of the reduced ONNX Runtime against Microsoft's build is in
+[models.md](models.md#the-reduced-onnx-runtime).
+
+## Latency
+
+`bench_latency` pushes speech at microphone pace. A packet's latency is the time
+from the push that completed its 20 ms frame to its arrival at the host, so 0
+means the engine added nothing. The baseline for 0.2.3 on an Apple M3 Max, in
+milliseconds:
+
+| Configuration | p50 | p99 |
+|---|---|---|
+| fast VAD | 0.2 | 3.3 |
+| neural VAD | 0.3 | 3.5 |
+| neural VAD and YAMNet | 0.3 | 18 to 22 |
+| everything on | 0.8 | 19 |
+
+YAMNet runs on the worker thread, so packets wait behind its inference. That is
+the tail in the last two rows.
+
+## Settings that matter
+
+The two that matter most are YAMNet's cadence (`sound_class_interval_ms`) and the
+silence gate (`silence_gate_dbfs`, default -60; about -50 also sheds quiet room
+tone). Input below the gate skips RNNoise and YAMNet while voice detection and
+the anomaly gate stay live, which is why a quiet room costs so little in the
+table above.
+
+`enable_adaptive_degradation` lets the engine step YAMNet's cadence down by two,
+then four, then suspend it whenever the worker's busy share exceeds
+`degrade_busy_ppm` or the capture ring drops frames, and step it back after
+about three calm seconds. It is off by default because it reacts to wall-clock
+timing, which would make faster-than-real-time offline runs non-deterministic.
+
+`worker_batch_frames` wakes the worker only once that many frames are queued.
+The CPU work is the same, in fewer thread wakeups, at the cost of up to N-1
+frames of added latency. `worker_wakeups` in the stats shows the effect.
+
+## The web build
+
+Under V8 on an M3 Max, as a share of one core:
+
+| Configuration | SIMD | Without SIMD |
+|---|---|---|
+| Silero VAD and YAMNet together | 6.6% | 12.2% |
+| fast VAD, anomaly gate, RNNoise and Opus | 2.24% | 3.90% |
+
+Fast voice detection and the anomaly gate cost about the same as native. SIMD
+halves the cost of noise suppression and of the networks.
+
+## Against other packages
+
+`bench/flutter_compare` measures the Flutter package against the pub.dev
+packages that cover parts of the same job (vad_plus, vad, sherpa_onnx,
+flutter_nnnoiseless), each in its own release-mode app on the same input, and
+the WebAssembly build under V8 on the same input. The results and how to read
+them are in [packages/mockingbird/README.md](../packages/mockingbird/README.md#how-it-compares).
+
+## Accuracy
+
+`bench/accuracy` measures whether the detectors are right, on LibriSpeech and
+ESC-50. In noise at 0 dB SNR the neural tier keeps false alarms at a third of
+non-speech frames where the fast tier calls three quarters of it speech; with
+the hangover matched it is within one F1 point of vad_plus on the same Silero
+model. YAMNet with int8 weights classifies ESC-50 as well as the float model,
+69.5% top-1 across 47 categories. The full tables and method are in
+[bench/accuracy/README.md](../bench/accuracy/README.md). The checks for keywords
+and speaker verification are in [models.md](models.md).
+
+## Measured and not adopted
+
+With the same harness, so the numbers can be rechecked:
+
+- The CoreML execution provider for the ONNX detectors. YAMNet went from 1.5% to
+  26% of wall time from per-inference dispatch overhead, and Silero from 0.6% to
+  2.4% with unsupported-dimension errors. `MOCKINGBIRD_ORT_EP=coreml`
+  re-measures with a newer ONNX Runtime; the CPU provider stays the default.
+- XNNPACK and NNAPI on a Pixel 7 Pro, with ONNX Runtime 1.30's Android
+  package and `bench_mockingbird` built for arm64. Against the CPU provider
+  (Silero 0.87%, YAMNet 2.4 to 2.6%, one keyword 2.7% of a core), XNNPACK was
+  within run-to-run noise for Silero and YAMNet and slower for keywords at
+  3.4%; NNAPI was slower for all three, YAMNet worst at 17%.
+  `MOCKINGBIRD_ORT_EP=xnnpack` or `nnapi` re-measures; set
+  `MOCKINGBIRD_BENCH_FIXTURES` to the fixtures copied to the device.
+- Opus NEON intrinsics against the portable path: 0.37% to 0.40% either way,
+  within run-to-run noise, so the Apple builds keep `OPUS_DISABLE_INTRINSICS`.
+- The arm64 dot-product extension for RNNoise: no difference outside noise, so
+  there is no runtime dispatch.
