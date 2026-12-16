@@ -49,15 +49,15 @@ jobs:
         include:
           - name: linux
             os: ubuntu-latest
-            ort: onnxruntime-linux-x64-1.30.0
+            ort: onnxruntime-linux-x64-1.32.0
             ext: tgz
-            sha: a5ed5a3cac51fbb2e90da632ae43d19212faaa20e76484e62bcb7c23ddb3b3fd
+            sha: bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503
             test: ./build/test_mockingbird
           - name: windows
             os: windows-latest
-            ort: onnxruntime-win-x64-1.30.0
+            ort: onnxruntime-win-x64-1.32.0
             ext: zip
-            sha: c6ba983baf5681af108599675d2a89c2d145512d02de28aed0bff177cd0ba949
+            sha: aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127
             test: ./build/Release/test_mockingbird.exe
     defaults:
       run:
@@ -67,7 +67,7 @@ jobs:
       - name: Fetch ONNX Runtime
         run: |
           curl -sSL -o ort.${{ matrix.ext }} \
-            https://github.com/microsoft/onnxruntime/releases/download/v1.30.0/${{ matrix.ort }}.${{ matrix.ext }}
+            https://github.com/microsoft/onnxruntime/releases/download/v1.32.0/${{ matrix.ort }}.${{ matrix.ext }}
           echo "${{ matrix.sha }}  ort.${{ matrix.ext }}" | sha256sum -c -
           cmake -E tar xf ort.${{ matrix.ext }}
       - name: Configure

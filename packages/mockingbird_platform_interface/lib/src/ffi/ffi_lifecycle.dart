@@ -35,7 +35,7 @@ final class FfiLifecycle {
     if (status == MockingbirdStatusCode.ok) return completer.future;
     _pending.removeLast();
     _settle();
-    return Future.value(status);
+    return Future.syncValue(status);
   }
 
   /// Closes the port once the native object is destroyed, which runs every

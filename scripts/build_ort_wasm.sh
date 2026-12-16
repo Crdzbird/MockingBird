@@ -12,7 +12,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$(cd "$1" && pwd)"
 OUT="${2:-$ROOT/build-ort-wasm}"
-EMROOT="$(dirname "$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$(command -v emcc)")")")/libexec"
+EMROOT="$(em-config EMSCRIPTEN_ROOT)"
 
 for patch in "$ROOT"/scripts/ort_patches/*.patch; do
   git -C "$SRC" apply --reverse --check "$patch" 2> /dev/null || git -C "$SRC" apply "$patch"
