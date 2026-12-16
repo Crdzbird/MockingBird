@@ -1,3 +1,7 @@
+## 0.3.0
+
+- Version 0.3.0. The generated bindings report the new version; the interface is unchanged.
+
 ## 0.2.3
 
 - `MockingbirdNativeOutputConfig.capturePerformance` and `MockingbirdNativeStats.captureGaps` and `captureGapMs`, optional so existing implementations keep compiling.
