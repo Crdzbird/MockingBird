@@ -78,6 +78,13 @@ jobs:
         run: cmake --build build --config Release -j 4
       - name: Test
         run: ${{ matrix.test }} --no-intro
+      - name: Benchmarks on x86, for information
+        run: |
+          dir="$(dirname "${{ matrix.test }}")"
+          { echo '```'
+            "$dir/bench_mockingbird" 10
+            "$dir/bench_latency" 10
+            echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # The Flutter example on Linux and Windows: the plugin builds the engine from
