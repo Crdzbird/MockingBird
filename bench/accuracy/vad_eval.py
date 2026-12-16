@@ -23,7 +23,7 @@ import state_machines
 
 PUB = Path.home() / ".pub-cache" / "hosted" / "pub.dev"
 SILERO_V5 = PUB / "vad-0.0.8" / "companion-package" / "silero_vad_v5.onnx"
-SILERO_V6 = engine_vad.ROOT / "tests" / "fixtures" / "silero_vad.onnx"
+SILERO_V6 = PUB / "vad_plus-0.4.0" / "android" / "src" / "main" / "assets" / "silero_vad_v6.onnx"
 VOCAL = {"crying_baby", "laughing", "coughing", "sneezing", "breathing", "snoring", "drinking_sipping"}
 SNRS = [None, 20, 10, 5, 0]
 
@@ -85,10 +85,10 @@ def score(pred, truth):
 
 SYSTEMS = {
     "Mockingbird fast (libfvad)": lambda x: engine_vad.intervals(x, neural=False),
-    "Mockingbird neural (Silero v6.2)": lambda x: engine_vad.intervals(x, neural=True),
+    "Mockingbird neural (Silero v6.3)": lambda x: engine_vad.intervals(x, neural=True),
     "Mockingbird neural, 768 ms hangover": lambda x: engine_vad.intervals(x, neural=True, hangover_ms=768),
     "vad (Silero v5)": lambda x: state_machines.hysteresis(silero.probabilities(str(SILERO_V5), x)),
-    "vad_plus (Silero v6)": lambda x: state_machines.hysteresis(silero.probabilities(str(SILERO_V6), x)),
+    "vad_plus (Silero v6.2)": lambda x: state_machines.hysteresis(silero.probabilities(str(SILERO_V6), x)),
     "sherpa_onnx (Silero v5)": lambda x: state_machines.sherpa(silero.probabilities(str(SILERO_V5), x)),
 }
 

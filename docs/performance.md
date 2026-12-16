@@ -20,7 +20,7 @@ Back to the [README](../README.md).
 |---|---|
 | passthrough, fast VAD, anomaly gate | 0.01% |
 | Opus encode, complexity 5 | 0.36% |
-| neural VAD (Silero v6) | 0.61% |
+| neural VAD (Silero v6.3) | 0.35% |
 | RNNoise 0.2, full model, including the 16 to 48 kHz bridge | 2.52% |
 | YAMNet, 1000 ms cadence (default) | 1.69% |
 | everything on, with Opus | 4.92% |

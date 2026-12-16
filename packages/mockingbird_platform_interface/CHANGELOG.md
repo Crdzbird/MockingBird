@@ -1,3 +1,7 @@
+## 0.4.0
+
+- Version 0.4.0. The bindings are generated with ffigen 23; the interface is unchanged.
+
 ## 0.3.0
 
 - Version 0.3.0. The generated bindings report the new version; the interface is unchanged.

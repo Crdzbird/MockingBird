@@ -196,15 +196,15 @@ dependencies are permissive-only, with no GPL or LGPL code:
 
 | Dependency | Version | License |
 |---|---|---|
-| miniaudio | 0.11.25 | public domain / MIT-0 |
+| miniaudio | 0.11.26 | public domain / MIT-0 |
 | libfvad | 1.0 | BSD-3-Clause (WebRTC) and MIT |
-| PFFFT | 2013 original by J. Pommier | BSD-like (FFTPACK-derived) |
+| PFFFT | 1.3.2 of the maintained fork, float FFT only; see `third_party/pffft/VENDORED_FROM.txt` | BSD-like (FFTPACK-derived) |
 | libopus | 1.6.1 release, DRED/OSCE weights and autotools output trimmed; see `third_party/opus/VENDORED_FROM.txt` | BSD-3-Clause |
 | RNNoise | 0.2 release with the full `0b50c45` model; see `third_party/rnnoise/VENDORED_FROM.txt` | BSD-3-Clause (Xiph) |
-| Silero VAD | v6.2 model | MIT |
+| Silero VAD | v6.3 model | MIT |
 | YAMNet | TensorFlow Hub model, converted | Apache-2.0 |
 | CAM++ speaker embedding model | 3D-Speaker `speech_campplus_sv_zh_en_16k-common_advanced`, sherpa-onnx's export | Apache-2.0 |
 | LibriSpeech clips in `tests/fixtures` | test-clean | CC BY 4.0 |
 | openWakeWord mel spectrogram and speech embedding models | v0.5.1 release; the embedding model re-implements Google's `speech_embedding` | Apache-2.0 |
-| ONNX Runtime | 1.30.0, reduced and built by `.github/workflows/onnxruntime.yml` for the Flutter packages; CocoaPods `onnxruntime-c ~> 1.30`; Homebrew 1.30 for the core build | MIT, linked rather than vendored |
+| ONNX Runtime | 1.32.0, reduced and built by `.github/workflows/onnxruntime.yml` for the Flutter packages; CocoaPods `onnxruntime-c ~> 1.30`; Homebrew for the core build | MIT, linked rather than vendored |
 | doctest | 2.5.3 | MIT, tests only |

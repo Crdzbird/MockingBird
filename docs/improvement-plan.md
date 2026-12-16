@@ -39,15 +39,15 @@ Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
 
 | Dependency | 0.2.3 | Target |
 |---|---|---|
-| ONNX Runtime, our reduced build and the CocoaPods pod | 1.30.0 | 1.32.0 |
+| ONNX Runtime, our reduced build | 1.30.0 | 1.32.0; CocoaPods stays on 1.30, the newest it has |
 | Oboe | 1.11.0 | 1.11.2 |
 | miniaudio | 0.11.25 | 0.11.26 |
-| PFFFT | Pommier's original | compare with the maintained fork, 1.3.2 |
-| Silero VAD | 6.2 | 6.3, if accuracy holds on `bench/accuracy` |
+| PFFFT | Pommier's original | the maintained fork, 1.3.2 |
+| Silero VAD | 6.2 | 6.3 |
 | libopus, RNNoise, libfvad, doctest | 1.6.1, 0.2, 1.0, 2.5.3 | already the newest releases |
-| Android Gradle Plugin, Gradle | 9.3.1, 9.8.0 | the newest Flutter supports |
+| Android Gradle Plugin, Gradle | 9.3.1, 9.8.0 | 9.4.1, the newest Flutter knows, and 9.9.4 |
 | Android NDK | 30.0.14904198, which is r30 beta 1 | 30.0.16248370, the stable r30; done in phase 1 |
-| Emscripten | 6.0.13 | 7.0.5, if ONNX Runtime builds with it |
+| Emscripten | 6.0.13 | 7.0.5 |
 | Dart packages | ffigen 22, material_ui 1.11 and others | newest |
 
 ## Phase 3: latency (0.5.0)
@@ -106,3 +106,22 @@ Latency as 0.2.3 leaves it, the number phase 3 starts from, from
 | everything | 0.8 ms | 19 ms | 152 ms |
 
 The conformance digest did not change.
+
+### Phase 2: 0.4.0
+
+Everything in the phase's table moved to its target. What changed beyond the
+version numbers:
+
+| | Before | After |
+|---|---|---|
+| Neural VAD, false alarms at 0 dB | 33.7% | 28.6% |
+| Neural VAD, F1 clean, 10 dB, 0 dB | 0.876, 0.867, 0.842 | 0.877, 0.868, 0.847 |
+| Neural VAD, share of an M3 Max core | 0.44% | 0.35% |
+| Bundled Silero model | 3.4 MB | 2.2 MB |
+
+- The new FFT gives the same bits on x86. On arm64 it uses fused multiply-add,
+  so raw spectra differ in the last bits; the conformance digest is unchanged.
+- The web modules run at the same speed as before, within noise, and are 1.4%
+  larger.
+- NDK r31 is a beta, so r30 stays. AGP 9.5 is newer than the Flutter tooling
+  knows, so 9.4.1 is used.
