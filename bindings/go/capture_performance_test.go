@@ -14,7 +14,9 @@ func TestCapturePerformanceIsAcceptedValidatedAndNotRetuned(t *testing.T) {
 		if err != nil {
 			t.Fatalf("mode %d refused: %v", mode, err)
 		}
-		e.Close()
+		if err := e.Close(); err != nil {
+			t.Fatal(err)
+		}
 	}
 	cfg.Performance.Capture = 3
 	if _, err := New(cfg); err == nil {
@@ -25,7 +27,7 @@ func TestCapturePerformanceIsAcceptedValidatedAndNotRetuned(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer e.Close()
+	t.Cleanup(func() { _ = e.Close() })
 	retune := cfg
 	retune.Performance.Capture = CaptureLowLatency
 	if err := e.UpdateConfig(retune); err == nil {
