@@ -58,10 +58,10 @@ endif()
 
 include(cmake/mockingbird_sources.cmake)
 include(cmake/mockingbird_warnings.cmake)
-include(cmake/mockingbird_vendored.cmake)
 if(MOCKINGBIRD_ENABLE_NEURAL_VAD)
   include(cmake/mockingbird_find_onnxruntime.cmake)
 endif()
+include(cmake/mockingbird_vendored.cmake)
 include(cmake/mockingbird_target.cmake)
 
 if(EMSCRIPTEN)

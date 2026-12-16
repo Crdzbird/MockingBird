@@ -18,7 +18,6 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(_rules "${CMAKE_CURRENT_SOURCE_DIR}/../native/cmake")
 include(${_rules}/mockingbird_sources.cmake)
 include(${_rules}/mockingbird_warnings.cmake)
-include(${_rules}/mockingbird_vendored.cmake)
 
 # The reduced static ONNX Runtime, linked in with its symbols kept private, so
 # the app carries no libonnxruntime.so.
@@ -27,6 +26,7 @@ mockingbird_onnxruntime(android-${ANDROID_ABI} _ort_root)
 set(ONNXRUNTIME_INCLUDE_DIR "${_ort_root}/include")
 set(ONNXRUNTIME_LIBRARY "${_ort_root}/lib/libonnxruntime.a")
 include(${_rules}/mockingbird_find_onnxruntime.cmake)
+include(${_rules}/mockingbird_vendored.cmake)
 include(${_rules}/mockingbird_target.cmake)
 
 add_library(mockingbird SHARED)

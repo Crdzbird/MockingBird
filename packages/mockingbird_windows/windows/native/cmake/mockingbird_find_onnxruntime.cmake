@@ -2,6 +2,8 @@
 # verification: ONNXRUNTIME_ROOT when set, otherwise Homebrew. Sets
 # MOCKINGBIRD_HAVE_NEURAL_VAD, and MOCKINGBIRD_ORT_STATIC for a static build,
 # and gives mockingbird_link_onnxruntime(target).
+# Include it before mockingbird_vendored.cmake: the C runtime and exception flags
+# it sets have to reach the vendored libraries too.
 set(_brew /opt/homebrew /usr/local)
 find_path(ONNXRUNTIME_INCLUDE_DIR onnxruntime_cxx_api.h
           HINTS ${ONNXRUNTIME_ROOT}/include
