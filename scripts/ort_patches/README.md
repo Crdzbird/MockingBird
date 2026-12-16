@@ -1,6 +1,6 @@
 # ONNX Runtime patches
 
-Applied by the build scripts to the ONNX Runtime 1.30.0 checkout before
+Applied by the build scripts to the ONNX Runtime checkout before
 building.
 
 - `minimal_interop_release.patch`: in a minimal build, `interop_api.cc` leaves

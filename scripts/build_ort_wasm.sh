@@ -5,7 +5,7 @@
 # emsdk ONNX Runtime would download, so both sides share one toolchain.
 # Source and build paths are mapped to "onnxruntime" and "build", so no path
 # from the machine that built it ends up in the module.
-#   scripts/build_ort_wasm.sh /path/to/onnxruntime-v1.30.0-checkout [out-dir]
+#   scripts/build_ort_wasm.sh /path/to/onnxruntime-checkout [out-dir]
 # The checkout's tools need Python with flatbuffers installed.
 set -euo pipefail
 

@@ -4,7 +4,7 @@
 # headers into an archive the platform packages download. ONNX Runtime's
 # static build leaves a library per component plus its dependencies; they
 # are merged into one, so a linker finds every symbol in one pass.
-#   scripts/build_ort_static.sh <onnxruntime-1.30.0-checkout> <target> <out-dir>
+#   scripts/build_ort_static.sh <onnxruntime-checkout> <target> <out-dir>
 # Targets: android-arm64-v8a, android-armeabi-v7a, android-x86_64,
 # android-x86, linux-x64, linux-aarch64, windows-x64, windows-arm64.
 # Android needs ANDROID_HOME and ANDROID_NDK_HOME; Windows runs under Git
@@ -19,7 +19,7 @@ TARGET="$2"
 mkdir -p "$3"
 OUT="$(cd "$3" && pwd)"
 BUILD="$OUT/build-$TARGET"
-NAME="onnxruntime-mockingbird-1.30.0-$TARGET"
+NAME="onnxruntime-mockingbird-$(cat "$SRC/VERSION_NUMBER")-$TARGET"
 
 for patch in "$ROOT"/scripts/ort_patches/*.patch; do
   git -C "$SRC" apply --reverse --check "$patch" 2> /dev/null || git -C "$SRC" apply "$patch"
