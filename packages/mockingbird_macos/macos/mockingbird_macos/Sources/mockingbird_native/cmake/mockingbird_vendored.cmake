@@ -28,7 +28,8 @@ function(mockingbird_link_vendored target)
   target_include_directories(${target} SYSTEM PRIVATE
       "${_tp}/miniaudio" "${_tp}/libfvad/include" "${_tp}/libfvad/src"
       "${_tp}/pffft" "${_tp}/rnnoise/include" "${_tp}/rnnoise/src")
-  target_compile_definitions(${target} PRIVATE MOCKINGBIRD_HAVE_OPUS=1 MOCKINGBIRD_HAVE_RNNOISE=1)
+  target_compile_definitions(${target} PRIVATE
+      MOCKINGBIRD_HAVE_OPUS=1 MOCKINGBIRD_HAVE_RNNOISE=1 PFFFT_STATIC_DEFINE)
   target_link_libraries(${target} PRIVATE opus)
   set(_quiet "-w")
   if(MSVC)
