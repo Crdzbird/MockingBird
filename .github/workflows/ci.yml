@@ -161,7 +161,8 @@ jobs:
           arch: x86_64
           target: google_apis
           working-directory: packages/mockingbird/example
-          script: flutter test integration_test -d emulator-5554
+          ram-size: 4096M
+          script: flutter test integration_test -d emulator-5554 || { adb logcat -d -b crash,main,system '*:W' | tail -n 400; exit 1; }
 
   # ---------------------------------------------------------------------------
   # The Flutter example on an iOS simulator, through Swift Package Manager.
