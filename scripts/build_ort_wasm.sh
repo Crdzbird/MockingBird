@@ -5,14 +5,14 @@
 # emsdk ONNX Runtime would download, so both sides share one toolchain.
 # Source and build paths are mapped to "onnxruntime" and "build", so no path
 # from the machine that built it ends up in the module.
-#   scripts/build_ort_wasm.sh /path/to/onnxruntime-v1.30.0-checkout [out-dir]
+#   scripts/build_ort_wasm.sh /path/to/onnxruntime-checkout [out-dir]
 # The checkout's tools need Python with flatbuffers installed.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$(cd "$1" && pwd)"
 OUT="${2:-$ROOT/build-ort-wasm}"
-EMROOT="$(dirname "$(dirname "$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "$(command -v emcc)")")")/libexec"
+EMROOT="$(em-config EMSCRIPTEN_ROOT)"
 
 for patch in "$ROOT"/scripts/ort_patches/*.patch; do
   git -C "$SRC" apply --reverse --check "$patch" 2> /dev/null || git -C "$SRC" apply "$patch"

@@ -6,7 +6,7 @@
 # static libraries with headers, so Xcode links them and does not try to
 # embed them in the app. The SwiftPM packages of mockingbird_ios and
 # mockingbird_macos link the result as a binary target.
-#   scripts/build_ort_apple.sh /path/to/onnxruntime-v1.30.0-checkout [out-dir]
+#   scripts/build_ort_apple.sh /path/to/onnxruntime-checkout [out-dir]
 # The checkout's tools need Python with flatbuffers installed. The patches in
 # scripts/ort_patches are applied to the checkout first.
 set -euo pipefail

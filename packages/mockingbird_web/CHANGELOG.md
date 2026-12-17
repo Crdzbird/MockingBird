@@ -1,3 +1,8 @@
+## 0.4.0
+
+- The modules are built with Emscripten 7.0.5 and ONNX Runtime 1.32.0. Their speed is unchanged.
+- The FFT behind the anomaly gate uses WebAssembly SIMD in the SIMD module.
+
 ## 0.3.0
 
 - Version 0.3.0. The modules are rebuilt from the reorganised engine; behaviour is unchanged.

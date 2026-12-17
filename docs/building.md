@@ -156,14 +156,14 @@ Audio and pushes PCM in. The neural detectors run in the browser too, through a
 minimal ONNX Runtime linked into the module.
 
 ```bash
-scripts/build_ort_wasm.sh ~/src/onnxruntime   # once: ONNX Runtime 1.30 for WebAssembly
+scripts/build_ort_wasm.sh ~/src/onnxruntime   # once: ONNX Runtime for WebAssembly
 ORT_WASM=build-ort-wasm scripts/build_wasm.sh # both builds of the engine, with ONNX Runtime
 node tests/wasm/smoke.mjs                     # pushes the speech fixture through the build
 node tests/wasm/smoke.mjs simd ogg            # the SIMD build, with Ogg Opus
 node tests/wasm/neural.mjs build-wasm-simd    # Silero and YAMNet, against the native results
 ```
 
-`build_ort_wasm.sh` builds ONNX Runtime from a v1.30.0 checkout as two static
+`build_ort_wasm.sh` builds ONNX Runtime from a v1.32.0 checkout as two static
 WebAssembly libraries, with and without SIMD, reduced to the operators in
 `scripts/ort_ops.config`. It uses the Emscripten on `PATH` instead of
 downloading its own, so both sides share a toolchain. That runtime reads only
@@ -207,8 +207,8 @@ slider that retunes the running engine, an RNNoise toggle, a level meter and the
 full stats card.
 
 Toolchain used for the current release: Flutter 3.47.6, Dart 3.11, Xcode 27,
-Android NDK r30, compileSdk 37, minSdk 21. The example uses Gradle 9.8.0 and
-Android Gradle plugin 9.3.1, with the built-in Kotlin that version 9 of the
+Android NDK r30, compileSdk 37, minSdk 21. The example uses Gradle 9.9.4 and
+Android Gradle plugin 9.4.1, with the built-in Kotlin that version 9 of the
 plugin provides; the Android package is migrated to it too.
 
 ```bash

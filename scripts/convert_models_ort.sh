@@ -4,8 +4,9 @@
 # and writes the operator list that build is reduced to. Keyword models in
 # the optional directory only add their operators to the list, so keyword
 # models trained with openWakeWord run on the web; the committed list was
-# made with hey_jarvis_v0.1.onnx from openWakeWord's v0.5.1 release.
-# Needs Python with onnxruntime 1.30 or later.
+# made with hey_jarvis_v0.1.onnx from openWakeWord's v0.5.1 release and with
+# Silero VAD v6.2, so an app that brings that model or an LSTM still can.
+# Needs Python with onnxruntime 1.32 or later.
 #   scripts/convert_models_ort.sh [keyword-models-dir]
 set -euo pipefail
 

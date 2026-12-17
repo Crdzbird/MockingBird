@@ -73,7 +73,7 @@ ones quoted below.
 - The other packages run their own Silero model files through ONNX Runtime
   with the decision logic each one publishes, at its default settings:
   `state_machines.py` has both. vad and sherpa_onnx ship Silero v5, vad_plus
-  ships the same Silero v6.2 file Mockingbird does.
+  ships Silero v6.2.
 
 The false-alarm rate is high for every system even on clean audio because
 every one of them keeps speech open for a while after the last word, which the
@@ -84,10 +84,10 @@ labels count as non-speech. Compare it across systems, not against zero.
 | System | Clean F1 | 10 dB F1 | 0 dB F1 | 0 dB precision | 0 dB recall | 0 dB false alarm |
 |---|---|---|---|---|---|---|
 | Mockingbird fast (libfvad) | 0.903 | 0.862 | 0.855 | 0.760 | 0.977 | 0.773 |
-| Mockingbird neural (Silero v6.2) | 0.876 | 0.867 | 0.842 | 0.860 | 0.824 | 0.337 |
-| Mockingbird neural, 768 ms hangover | 0.899 | 0.890 | 0.864 | 0.856 | 0.872 | 0.369 |
+| Mockingbird neural (Silero v6.3) | 0.877 | 0.868 | 0.847 | 0.877 | 0.818 | 0.286 |
+| Mockingbird neural, 768 ms hangover | 0.900 | 0.892 | 0.873 | 0.869 | 0.876 | 0.331 |
 | vad (Silero v5) | 0.902 | 0.899 | 0.863 | 0.882 | 0.846 | 0.284 |
-| vad_plus (Silero v6) | 0.907 | 0.897 | 0.873 | 0.851 | 0.895 | 0.391 |
+| vad_plus (Silero v6.2) | 0.907 | 0.897 | 0.873 | 0.851 | 0.895 | 0.391 |
 | sherpa_onnx (Silero v5) | 0.887 | 0.882 | 0.838 | 0.879 | 0.801 | 0.277 |
 
 What the numbers say:
@@ -98,11 +98,16 @@ What the numbers say:
 - The neural tier's default hangover is 300 ms, so SPEECH_END arrives 470 ms
   sooner than with vad_plus's 768 ms redemption window. That costs recall on
   the pauses inside sentences. With the hangover matched, it is within one F1
-  point of vad_plus on the same model at every noise level; the rest is
+  point of vad_plus, which runs v6.2, at every noise level; the rest is
   vad_plus starting each utterance 96 ms before the first window over the
   threshold, which Mockingbird does in its pre-roll instead of in the event.
-- Silero v5 holds up slightly better than v6.2 at 0 dB on this data, in both
-  the vad package and sherpa_onnx's logic around it.
+- Moving from Silero v6.2 to v6.3 at the same threshold raised F1 at every noise
+  level, by 0.001 in quiet and 0.005 at 0 dB, and lowered the false alarms at
+  0 dB from 33.7% to 28.6%. Recall gives up 0.1 to 1 point for it. Thresholds
+  from 0.3 to 0.45 scored within 0.01 of the default, so it stays at 0.5.
+- With the same decision logic at 0 dB, Silero v5 (vad) calls less of the noise
+  speech than v6.2 (vad_plus), 28% against 39%, and finds less of the speech,
+  85% against 89%.
 
 The first run of this benchmark showed the neural tier stamping SPEECH_BEGIN
 on the frame that confirmed speech, a window or two late. It now stamps the

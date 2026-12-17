@@ -2,7 +2,7 @@
 // session; and the optional execution provider used for measurements, picked
 // by MOCKINGBIRD_ORT_EP: coreml, xnnpack, or nnapi on Android.
 //
-// The official ONNX Runtime 1.30 builds for Android, iOS, macOS and Linux
+// The official ONNX Runtime builds for Android, iOS, macOS and Linux
 // carry Microsoft's 1DS telemetry client, which uploads usage events and a
 // persistent device id unless the process opts out before the first Ort::Env
 // exists. The engine opts out: it sets ORT_DISABLE_TELEMETRY=1 when the host

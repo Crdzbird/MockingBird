@@ -13,7 +13,7 @@ Back to the [README](../README.md).
 
 | Model | File | Size |
 |---|---|---|
-| Silero VAD v6.2 (from the v6.2.3 release) | `silero_vad.onnx` | about 2 MB |
+| Silero VAD v6.3 | `silero_vad.onnx` | about 2 MB |
 | YAMNet, 3 s window, int8 weights | `yamnet_3s.onnx` | about 5 MB |
 | Keyword front end: mel spectrogram, int8 weights | `melspectrogram.onnx` | about 0.3 MB |
 | Keyword front end: Google speech embedding | `embedding_model.onnx` | about 1.3 MB |
@@ -88,7 +88,7 @@ frames, so the scores are the same as if it had run throughout.
 
 ## The reduced ONNX Runtime
 
-The Flutter packages link ONNX Runtime 1.30.0 built from source with only the
+The Flutter packages link ONNX Runtime 1.32.0 built from source with only the
 operators and types the models need (`scripts/ort_ops.config`, written by
 `scripts/convert_models_ort.sh`), the `--minimal_build extended` option and no
 telemetry client. It reads ONNX Runtime's `.ort` format only, so every model
@@ -99,13 +99,12 @@ use the operators an openWakeWord classifier uses.
 | Platform | How it arrives |
 |---|---|
 | Android, Linux, Windows | one static library per ABI or architecture, downloaded at build time by `cmake/mockingbird_onnxruntime.cmake` and checked against its SHA-256 |
-| iOS and macOS with Swift Package Manager | a static xcframework, a binary target pinned by checksum |
-| iOS and macOS with CocoaPods | Microsoft's `onnxruntime-c` pod |
+| iOS and macOS | a static xcframework pinned by checksum: a binary target with Swift Package Manager, downloaded when the pod is installed with CocoaPods |
 | Web | linked into the WebAssembly module (see [building.md](building.md#building-for-the-web)) |
 
 The ONNX Runtime builds workflow (`.github/workflows/onnxruntime.yml`) makes
 every archive with `scripts/build_ort_static.sh` and `scripts/build_ort_apple.sh`
-and publishes them as assets of the `onnxruntime-1.30.0-mockingbird.1` release.
+and publishes them as assets of the `onnxruntime-1.32.0-mockingbird.1` release.
 On a Pixel 7 Pro the example's release APK for arm64 went from 63.2 MB with
 Microsoft's AAR to 33.5 MB. In the same benchmark run Silero VAD cost 0.54 to
 0.63% of a core instead of 0.94 to 1.07%, because the `.ort` model comes
@@ -136,7 +135,7 @@ trials at any length or noise level tested, and turned away its own speaker
 
 ## ONNX Runtime telemetry
 
-The official ONNX Runtime 1.30 builds for Android, iOS, macOS and Linux include
+The official ONNX Runtime builds for Android, iOS, macOS and Linux include
 Microsoft's 1DS telemetry client. Unless a process opts out before its first
 ONNX Runtime environment exists, it keeps a persistent device id and uploads
 usage events to `mobile.events.data.microsoft.com`. Mockingbird opts out: before

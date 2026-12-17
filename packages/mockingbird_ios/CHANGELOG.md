@@ -1,3 +1,9 @@
+## 0.4.0
+
+- The reduced ONNX Runtime is 1.32.0, with Swift Package Manager and with CocoaPods.
+- The CocoaPods build reads its settings from `Package.swift` and links the same ONNX Runtime. It no longer depends on the `onnxruntime-c` pod, whose download host has served a certificate for another name. Noise suppression runs RNNoise's int8 weights there too: about a quarter of the CPU and a library about 4 MB smaller.
+- The vendored FFT is PFFFT 1.3.2, the maintained fork. It has SIMD code for Windows on ARM64 and for WebAssembly, where the old one ran scalar code.
+
 ## 0.3.0
 
 - The engine is easier to follow: its shared state is grouped by concern under `src/state/`, the C ABI has one exception boundary (`src/api/guarded.hpp`), and the build rules are small modules shared by every platform build. The C ABI and the audio it produces are unchanged.

@@ -540,16 +540,16 @@ classification, scored zero-shot through the AudioSet labels.
 | Voice detection, F1 | Clean | 10 dB SNR | 0 dB SNR |
 |---|---|---|---|
 | mockingbird, fast tier (libfvad) | 0.903 | 0.862 | 0.855 |
-| mockingbird, neural tier (Silero v6.2), 300 ms hangover | 0.876 | 0.867 | 0.842 |
-| mockingbird, neural tier, 768 ms hangover | 0.899 | 0.890 | 0.864 |
-| vad_plus (Silero v6), 768 ms redemption | 0.907 | 0.897 | 0.873 |
+| mockingbird, neural tier (Silero v6.3), 300 ms hangover | 0.877 | 0.868 | 0.847 |
+| mockingbird, neural tier, 768 ms hangover | 0.900 | 0.892 | 0.873 |
+| vad_plus (Silero v6.2), 768 ms redemption | 0.907 | 0.897 | 0.873 |
 | vad (Silero v5) | 0.902 | 0.899 | 0.863 |
 | sherpa_onnx (Silero v5) | 0.887 | 0.882 | 0.838 |
 
-The fast tier calls 77% of the noise speech at 0 dB; the neural tier calls 34%.
+The fast tier calls 77% of the noise speech at 0 dB; the neural tier calls 29%.
 The neural tier's default hangover ends speech 470 ms sooner than vad_plus's
 default, at the cost of the pauses inside sentences; matched, it is within one
-F1 point of vad_plus on the same model.
+F1 point of vad_plus.
 
 | Sound classification | Top-1 | Top-3 |
 |---|---|---|

@@ -11,10 +11,10 @@ dependencies:
   equatable: ^3.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.1
-  material_ui: ^1.11.0
-  mockingbird: ^0.3.0
-  permission_handler: ^13.0.2
+  flutter_bloc: ^9.1.4
+  material_ui: ^1.14.0
+  mockingbird: ^0.4.0
+  permission_handler: ^13.1.1
 
 dev_dependencies:
   flutter_driver:
@@ -23,7 +23,7 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true

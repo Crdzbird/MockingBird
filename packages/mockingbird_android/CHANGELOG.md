@@ -1,3 +1,9 @@
+## 0.4.0
+
+- The reduced ONNX Runtime is 1.32.0.
+- Oboe 1.11.2.
+- The vendored FFT is PFFFT 1.3.2, the maintained fork. It has SIMD code for Windows on ARM64 and for WebAssembly, where the old one ran scalar code.
+
 ## 0.3.0
 
 - The plugin builds with the stable NDK r30 (30.0.16248370). It asked for 30.0.14904198, which is r30 beta 1 and carries a preview licence, so the build failed on machines that had not accepted it.

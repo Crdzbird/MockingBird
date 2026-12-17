@@ -9,7 +9,7 @@ depending on `mockingbird` includes it automatically.
 - The Mockingbird engine compiled from source with MSVC into `mockingbird.dll`:
   capture, RNNoise, libfvad, the anomaly gate, the Opus and Ogg Opus encoders,
   and the ONNX Runtime detectors (Silero VAD and YAMNet).
-- A reduced ONNX Runtime 1.30.0 for x64 or ARM64, linked into the engine library, so
+- A reduced ONNX Runtime 1.32.0 for x64 or ARM64, linked into the engine library, so
   the app carries no separate ONNX Runtime. The build downloads it from this
   project's GitHub release once per build tree and checks its SHA-256.
 - Microphone capture through miniaudio's WASAPI backend.

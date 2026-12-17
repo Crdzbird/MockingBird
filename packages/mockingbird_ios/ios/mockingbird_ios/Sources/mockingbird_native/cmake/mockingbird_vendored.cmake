@@ -10,7 +10,8 @@ foreach(_name celt_lpc denoise kiss_fft pitch rnn nnet nnet_default
   list(APPEND _mockingbird_rnnoise "${_tp}/rnnoise/src/${_name}.c")
 endforeach()
 set(MOCKINGBIRD_VENDORED_SOURCES
-    ${_mockingbird_fvad} "${_tp}/pffft/pffft.c" ${_mockingbird_rnnoise})
+    ${_mockingbird_fvad} "${_tp}/pffft/pffft.c"
+    "${_tp}/pffft/pffft_common.c" ${_mockingbird_rnnoise})
 
 set(OPUS_BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(OPUS_BUILD_TESTING OFF CACHE BOOL "" FORCE)
@@ -27,7 +28,8 @@ function(mockingbird_link_vendored target)
   target_include_directories(${target} SYSTEM PRIVATE
       "${_tp}/miniaudio" "${_tp}/libfvad/include" "${_tp}/libfvad/src"
       "${_tp}/pffft" "${_tp}/rnnoise/include" "${_tp}/rnnoise/src")
-  target_compile_definitions(${target} PRIVATE MOCKINGBIRD_HAVE_OPUS=1 MOCKINGBIRD_HAVE_RNNOISE=1)
+  target_compile_definitions(${target} PRIVATE
+      MOCKINGBIRD_HAVE_OPUS=1 MOCKINGBIRD_HAVE_RNNOISE=1 PFFFT_STATIC_DEFINE)
   target_link_libraries(${target} PRIVATE opus)
   set(_quiet "-w")
   if(MSVC)

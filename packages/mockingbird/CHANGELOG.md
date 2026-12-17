@@ -1,3 +1,10 @@
+## 0.4.0
+
+- Silero VAD 6.3 replaces 6.2. On `bench/accuracy` it scores the same or higher F1 at every noise level and calls 29% of loud noise speech instead of 34%, at the same threshold. It costs 0.35% of an M3 Max core instead of 0.44%, and the bundled model is 2.2 MB instead of 3.4 MB. A 6.2 model an app brings itself still loads.
+- The reduced ONNX Runtime is 1.32.0, with CocoaPods too.
+- Vendored libraries: miniaudio 0.11.26 and PFFFT 1.3.2. Oboe is 1.11.2.
+- The example builds with Android Gradle plugin 9.4.1 and Gradle 9.9.4, and uses flutter_bloc 9.1.4, material_ui 1.14.0 and permission_handler 13.1.1.
+
 ## 0.3.0
 
 - The documentation is split: the repository README is a short entry point, with architecture, building, models, platforms, performance and contributing pages under `docs/`.
