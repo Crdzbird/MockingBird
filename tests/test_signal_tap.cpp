@@ -134,9 +134,9 @@ TEST_CASE("PCM tap delivers the processed stream sample-for-sample") {
     REQUIRE(mockingbird_start(g.e) == MOCKINGBIRD_OK);
 
     constexpr uint32_t kFrame  = 320;
-    constexpr int      kFrames = 20;
+    constexpr uint32_t kFrames = 20;
     std::vector<int16_t> sent;
-    for (int f = 0; f < kFrames; ++f) {
+    for (uint32_t f = 0; f < kFrames; ++f) {
         std::vector<int16_t> frame(kFrame);
         for (uint32_t i = 0; i < kFrame; ++i) {
             frame[i] = static_cast<int16_t>((f * kFrame + i) % 10000);

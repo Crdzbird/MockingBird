@@ -1,13 +1,13 @@
 // mockingbird_create and mockingbird_destroy. The caller's model-path strings are
 // borrowed for the duration of the call only, so the engine keeps copies.
 #include "mockingbird/mockingbird.h"
+#include "api/guarded.hpp"
 #include "mockingbird_log.hpp"
 #include "config_validation.hpp"
 #include "engine.hpp"
 #include "worker/worker_driver.hpp"
 
 #include <memory>
-#include <new>
 
 namespace {
 void own_model_paths(mockingbird_engine* e, const mockingbird_config_t* cfg) {
@@ -51,7 +51,7 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_create(const mockingbird_config
                   cfg->sample_rate_hz);
         return v;
     }
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         auto encoder = mockingbird::make_encoder(cfg->codec);
         if (encoder == nullptr) return MOCKINGBIRD_ERR_UNSUPPORTED;
         const mockingbird_status_t enc_init = encoder->init(*cfg);
@@ -61,7 +61,7 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_create(const mockingbird_config
                                                 cfg->packet_queue_capacity,
                                                 encoder->max_packet_bytes());
         e->encoder = std::move(encoder);
-        e->wake_batch_samples.store(mockingbird::batch_samples_for(e->cfg, cfg->worker_batch_frames),
+        e->worker_wake.batch_samples.store(mockingbird::batch_samples_for(e->cfg, cfg->worker_batch_frames),
                                     std::memory_order_relaxed);
         make_tap(e.get(), cfg);
         own_model_paths(e.get(), cfg);
@@ -71,11 +71,7 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_create(const mockingbird_config
         }
         *out_engine = e.release();
         return MOCKINGBIRD_OK;
-    } catch (const std::bad_alloc&) {
-        return MOCKINGBIRD_ERR_NO_MEMORY;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 MOCKINGBIRD_API void mockingbird_destroy(mockingbird_engine_t* engine) {

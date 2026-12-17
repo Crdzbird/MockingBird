@@ -1,8 +1,8 @@
 // mockingbird_player_config_defaults, _create and _destroy.
 #include "mockingbird/mockingbird.h"
+#include "api/guarded.hpp"
 #include "play/player.hpp"
 
-#include <new>
 
 extern "C" {
 MOCKINGBIRD_API mockingbird_status_t mockingbird_player_config_defaults(mockingbird_player_config_t* out_cfg) {
@@ -25,17 +25,13 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_player_create(const mockingbird
     if (cfg == nullptr) return MOCKINGBIRD_ERR_INVALID_ARG;
     const mockingbird_status_t valid = mockingbird::validate_player_config(*cfg);
     if (valid != MOCKINGBIRD_OK) return valid;
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         auto p = std::make_unique<mockingbird_player>(*cfg);
         const mockingbird_status_t s = p->renderer.init(*cfg, &p->queue, &p->shared);
         if (s != MOCKINGBIRD_OK) return s;
         *out_player = p.release();
         return MOCKINGBIRD_OK;
-    } catch (const std::bad_alloc&) {
-        return MOCKINGBIRD_ERR_NO_MEMORY;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 MOCKINGBIRD_API void mockingbird_player_destroy(mockingbird_player_t* player) {

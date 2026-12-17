@@ -1,3 +1,10 @@
+## 0.3.0
+
+- The documentation is split: the repository README is a short entry point, with architecture, building, models, platforms, performance and contributing pages under `docs/`.
+- CI runs the example's integration tests on an Android emulator and an iOS simulator, and the web tests in Chrome.
+- The engine is easier to follow: its shared state is grouped by concern under `src/state/`, the C ABI has one exception boundary (`src/api/guarded.hpp`), and the build rules are small modules shared by every platform build. The C ABI and the audio it produces are unchanged.
+- A call that runs out of memory now always reports `MOCKINGBIRD_ERR_NO_MEMORY`; most used to report `MOCKINGBIRD_ERR_INTERNAL`.
+
 ## 0.2.3
 
 - Capture keeps real time on Android while the camera runs. Capture used Oboe's `LowLatency` mode; on a Pixel 7 Pro (Android 17) running the camera at the same time, the audio DSP stalled (`IsochronousClockModel ... VERY LATE! Force window jump` in logcat) and only about a quarter of the audio arrived: 2743 live packets in 244 s, covering 62 s of sound, in bursts 350 to 650 ms apart. The new `MockingbirdPerformanceConfig.capture` (`MockingbirdCapturePerformance.normal`, `lowLatency`, `powerSaving`) chooses the mode, and the default `normal` uses Oboe's `PerformanceMode::None`, the regular input path. `lowLatency` restores the old behaviour. Linux and Windows map it to miniaudio's profiles; iOS, macOS and the web ignore it. It cannot change on a running engine.

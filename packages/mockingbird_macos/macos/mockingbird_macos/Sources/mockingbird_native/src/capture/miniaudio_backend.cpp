@@ -1,14 +1,7 @@
 // miniaudio capture backend. The library implementation is compiled once in
 // miniaudio_impl.c; this unit only uses the API. A selected device is found
-// by enumerating the backend's own context, and miniaudio's notifications
-// become the engine's interruption and route events.
-#include "capture/miniaudio_backend.hpp"
-
-#include "capture/chunk_timestamp.hpp"
-#include "capture/miniaudio_ids.hpp"
-
-#include <atomic>
-#include <cstdint>
+// by enumerating the backend's own context.
+#include "capture/miniaudio_backend_impl.hpp"
 
 namespace mockingbird {
 namespace {
@@ -24,56 +17,6 @@ mockingbird_status_t map_ma_result(ma_result r) noexcept {
     }
 }
 
-}
-
-struct MiniaudioBackend::Impl {
-    ma_context            context{};
-    ma_device             device{};
-    bool                  context_initialized = false;
-    bool                  device_initialized  = false;
-    bool                  running             = false;
-    std::atomic<bool>     stopping{false};
-    PcmCallback           cb          = nullptr;
-    void*                 user        = nullptr;
-    CaptureNoticeCallback notice      = nullptr;
-    void*                 notice_user = nullptr;
-    uint32_t              sample_rate = 0;
-    std::string           device_id;
-
-    void tell(mockingbird_event_type_t type) {
-        if (notice != nullptr) notice(notice_user, type, 0);
-    }
-};
-
-static void miniaudio_data_callback(ma_device* device, void*, const void* input,
-                                    ma_uint32 frame_count) {
-    auto* impl = static_cast<MiniaudioBackend::Impl*>(device->pUserData);
-    if (impl == nullptr || impl->cb == nullptr || input == nullptr || frame_count == 0) return;
-    impl->cb(impl->user, static_cast<const int16_t*>(input), frame_count,
-             chunk_start_ts_us(impl->sample_rate, frame_count));
-}
-
-static void miniaudio_notification(const ma_device_notification* n) {
-    auto* impl = static_cast<MiniaudioBackend::Impl*>(n->pDevice->pUserData);
-    if (impl == nullptr) return;
-    switch (n->type) {
-        case ma_device_notification_type_rerouted:
-            impl->tell(MOCKINGBIRD_EVT_ROUTE_CHANGED);
-            break;
-        case ma_device_notification_type_interruption_began:
-            impl->tell(MOCKINGBIRD_EVT_CAPTURE_INTERRUPTED);
-            break;
-        case ma_device_notification_type_interruption_ended:
-            impl->tell(MOCKINGBIRD_EVT_CAPTURE_RESUMED);
-            break;
-        case ma_device_notification_type_stopped:
-            if (!impl->stopping.load(std::memory_order_acquire)) {
-                impl->tell(MOCKINGBIRD_EVT_CAPTURE_INTERRUPTED);
-            }
-            break;
-        default:
-            break;
-    }
 }
 
 MiniaudioBackend::MiniaudioBackend() : impl_(std::make_unique<Impl>()) {}
@@ -123,8 +66,8 @@ mockingbird_status_t MiniaudioBackend::init(const mockingbird_config_t& cfg, Pcm
     dc.performanceProfile   = cfg.capture_performance == MOCKINGBIRD_CAPTURE_PERFORMANCE_POWER_SAVING
                                   ? ma_performance_profile_conservative
                                   : ma_performance_profile_low_latency;
-    dc.dataCallback         = miniaudio_data_callback;
-    dc.notificationCallback = miniaudio_notification;
+    dc.dataCallback         = miniaudio_capture_data;
+    dc.notificationCallback = miniaudio_capture_notification;
     dc.pUserData            = impl_.get();
 
     const ma_result r = ma_device_init(&impl_->context, &dc, &impl_->device);

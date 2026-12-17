@@ -28,14 +28,14 @@ void Segmenter::open(uint64_t at_us, float confidence) {
     open_id_   = e_->next_segment_id++;
     start_us_  = at_us;
     pkt_index_ = 0;
-    e_->segments_opened.fetch_add(1, std::memory_order_relaxed);
+    e_->counters.segments_opened.fetch_add(1, std::memory_order_relaxed);
     emit_event(e_, make_event(MOCKINGBIRD_EVT_SEGMENT_BEGIN, open_id_, at_us, 0, confidence));
 }
 
 void Segmenter::close(uint64_t at_us) {
     if (open_id_ == 0) return;
     emit_event(e_, make_event(MOCKINGBIRD_EVT_SEGMENT_END, open_id_, at_us));
-    e_->segments_closed.fetch_add(1, std::memory_order_relaxed);
+    e_->counters.segments_closed.fetch_add(1, std::memory_order_relaxed);
     open_id_ = 0;
 }
 

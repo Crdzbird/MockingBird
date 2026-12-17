@@ -11,7 +11,7 @@ Worker::Worker(mockingbird_engine* e)
     : e_(e),
       frame_samples_(samples_per_frame(e->cfg)),
       scratch_(frame_samples_),
-      clock_(e->first_capture_ts_us, e->cfg.frame_ms) {
+      clock_(e->capture_clock.first_us, e->cfg.frame_ms) {
     bank_.init(e);
     tunables_.load(e);
     segmenter_.init(e, frame_samples_);
@@ -21,7 +21,7 @@ Worker::Worker(mockingbird_engine* e)
 void Worker::run() {
     while (true) {
         if (drain_ring()) {
-            last_seen_wake_ = e_->wake_count.load(std::memory_order_acquire);
+            last_seen_wake_ = e_->worker_wake.count.load(std::memory_order_acquire);
             continue;
         }
         if (e_->stop_requested.load(std::memory_order_acquire)) break;
@@ -45,19 +45,19 @@ bool Worker::drain_ring() {
 }
 
 void Worker::park() {
-    const uint64_t cur = e_->wake_count.load(std::memory_order_acquire);
+    const uint64_t cur = e_->worker_wake.count.load(std::memory_order_acquire);
     if (cur == last_seen_wake_) {
-        e_->wake_count.wait(cur, std::memory_order_acquire);
-        e_->worker_wakeups.fetch_add(1, std::memory_order_relaxed);
+        e_->worker_wake.count.wait(cur, std::memory_order_acquire);
+        e_->counters.worker_wakeups.fetch_add(1, std::memory_order_relaxed);
     }
-    last_seen_wake_ = e_->wake_count.load(std::memory_order_acquire);
+    last_seen_wake_ = e_->worker_wake.count.load(std::memory_order_acquire);
 }
 
 void Worker::tap(const int16_t* samples) {
     if (!e_->pcm_tap) return;
     const size_t wrote = e_->pcm_tap->push(samples, frame_samples_);
     if (wrote < frame_samples_) {
-        e_->tap_samples_dropped.fetch_add(frame_samples_ - wrote, std::memory_order_relaxed);
+        e_->counters.tap_samples_dropped.fetch_add(frame_samples_ - wrote, std::memory_order_relaxed);
     }
 }
 

@@ -1,0 +1,108 @@
+# Improvement plan: 0.2.3 to 0.6
+
+What can improve over version 0.2.3, in five phases. Each phase is one branch
+and one pull request with its own version, changelog, README and example
+changes, merged only when every CI job is green. Results are added to the last
+section as each phase lands.
+
+## Where 0.2.3 stands
+
+Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
+
+| Area | 0.2.3 | Why it matters |
+|---|---|---|
+| Everything on, with Opus | 4.6 to 4.7% of a core | already lean; RNNoise is half of it |
+| RNNoise | 2.3% of a core, 79% of that inside its network | the resamplers around it take 4% |
+| YAMNet | 1.7% of a core, in one burst of about 17 ms a second | it runs on the worker, so packets and events wait behind it |
+| Speaker verification | one burst per utterance, on the worker | the same stall, longer |
+| Worker thread | default priority, woken for every capture callback | late wakes under load, and wakes with less than a frame to process |
+| iOS capture | never asks for an I/O buffer size | `capture` has no effect on Apple platforms |
+| Web events | drained by a 50 ms timer | up to 50 ms added to every event |
+| Web playback | a fixed 120 ms ahead | 120 ms added to every packet |
+| CI | no Android build, no iOS build, no web tests | a break there is found by hand |
+| Source lists | one in the root, a second by hand for Android | a missed file breaks only the APK |
+| Version bump | about 25 files by hand | easy to miss one |
+| README | 1009 lines | hard to find anything |
+
+## Phase 1: foundation and maintainability (0.3.0)
+
+- One source list, `cmake/mockingbird_sources.cmake`, for every CMake build.
+- `scripts/set_version.py` writes the version everywhere; CI checks it.
+- The engine's 50 loose fields grouped by who owns them.
+- One exception guard for the C ABI in place of a try block per function.
+- The README becomes a short entry point; the detail moves to `docs/`.
+- CI builds the Android APK, builds and tests on an iOS simulator, and runs
+  the web package in Chrome.
+- `bench_latency`, which later phases are measured with.
+
+## Phase 2: dependencies (0.4.0)
+
+| Dependency | 0.2.3 | Target |
+|---|---|---|
+| ONNX Runtime, our reduced build and the CocoaPods pod | 1.30.0 | 1.32.0 |
+| Oboe | 1.11.0 | 1.11.2 |
+| miniaudio | 0.11.25 | 0.11.26 |
+| PFFFT | Pommier's original | compare with the maintained fork, 1.3.2 |
+| Silero VAD | 6.2 | 6.3, if accuracy holds on `bench/accuracy` |
+| libopus, RNNoise, libfvad, doctest | 1.6.1, 0.2, 1.0, 2.5.3 | already the newest releases |
+| Android Gradle Plugin, Gradle | 9.3.1, 9.8.0 | the newest Flutter supports |
+| Android NDK | 30.0.14904198, which is r30 beta 1 | 30.0.16248370, the stable r30; done in phase 1 |
+| Emscripten | 6.0.13 | 7.0.5, if ONNX Runtime builds with it |
+| Dart packages | ffigen 22, material_ui 1.11 and others | newest |
+
+## Phase 3: latency (0.5.0)
+
+- YAMNet and speaker verification move off the worker for live capture.
+  Pushed PCM keeps them inline, so offline output stays deterministic.
+- The worker gets an audio-class priority and wakes only for a whole frame.
+- Capture modes set the I/O buffer on iOS and macOS.
+- The web drains right after each chunk and sizes its playback lead to the
+  page instead of always using 120 ms.
+- A faster speech onset, kept only if accuracy holds.
+
+## Phase 4: performance (0.6.0)
+
+- RNNoise's AVX2 kernels on x86 desktops, chosen at run time.
+- Resamplers without a modulo per tap, with bit-identical output.
+- ONNX Runtime tensors bound once, not rebuilt for every inference.
+- Leaf FFI calls and no temporary native buffer per push in Dart; no
+  allocation per audio quantum in the web worklet.
+
+## Phase 5: benchmarks (0.6.1)
+
+- CPU, latency, memory and size against vad, vad_plus, sherpa_onnx and
+  flutter_nnnoiseless at their newest versions.
+- The same against the engine's own past: the last commit under its former
+  name, Auris (cd101f0), and 0.2.3.
+
+## Rules for every phase
+
+- A change that claims to be faster is measured before and after, and dropped
+  if the gain is within noise.
+- The conformance digest stays `0x88587912845f408a` unless a phase says why.
+- Nothing is published to pub.dev.
+
+## Results
+
+### Phase 1: 0.3.0
+
+| | 0.2.3 | 0.3.0 |
+|---|---|---|
+| Root `CMakeLists.txt` | 670 lines | 103, plus modules every build shares |
+| Files listing the C++ sources | 2 | 1, a glob |
+| try blocks in `src/api` | 25 | 2 |
+| Files edited by hand for a version | about 25 | 0 |
+| README | 1009 lines | 210, with six pages under `docs/` |
+| Platforms whose Flutter tests run in CI | Linux, Windows | those, Android, iOS and the web |
+
+Latency as 0.2.3 leaves it, the number phase 3 starts from, from
+`bench_latency 20` on an Apple M3 Max:
+
+| | p50 | p99 | Speech reported after |
+|---|---|---|---|
+| fast VAD | 0.2 ms | 3.3 ms | 74 ms |
+| neural VAD | 0.3 ms | 3.5 ms | 134 ms |
+| neural VAD and YAMNet | 0.3 to 0.4 ms | 18 to 22 ms | 132 to 144 ms |
+| everything | 0.8 ms | 19 ms | 152 ms |
+
+The conformance digest did not change.

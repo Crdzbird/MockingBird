@@ -83,7 +83,7 @@ func TestInputDevicesAndVoiceProcessing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer e.Close()
+	t.Cleanup(func() { _ = e.Close() })
 	if err := e.SelectInputDevice("x"); err == nil {
 		t.Fatal("host PCM must refuse a device")
 	}

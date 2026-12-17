@@ -38,8 +38,7 @@ public:
         if (enc_ == nullptr || err != OPUS_OK) return MOCKINGBIRD_ERR_BACKEND;
 
         apply_settings(cfg);
-        lookahead_ = query_lookahead();
-
+        lookahead_     = query_lookahead();
         frame_samples_ = (cfg.sample_rate_hz / 1000u) * cfg.frame_ms;
         return MOCKINGBIRD_OK;
     }
@@ -88,9 +87,7 @@ private:
 
 }
 
-std::unique_ptr<Encoder> make_opus_encoder() {
-    return std::make_unique<LibOpusEncoder>();
-}
+std::unique_ptr<Encoder> make_opus_encoder() { return std::make_unique<LibOpusEncoder>(); }
 
 }
 

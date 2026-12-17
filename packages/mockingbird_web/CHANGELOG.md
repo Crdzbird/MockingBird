@@ -1,3 +1,7 @@
+## 0.3.0
+
+- Version 0.3.0. The modules are rebuilt from the reorganised engine; behaviour is unchanged.
+
 ## 0.2.3
 
 - Version 0.2.3. The browser chooses its own capture path, so `MockingbirdPerformanceConfig.capture` has no effect here and the capture gap counters stay 0. The modules are rebuilt so they report 0.2.3.

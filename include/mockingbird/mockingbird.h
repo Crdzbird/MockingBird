@@ -106,8 +106,8 @@ extern "C" {
  * ========================================================================== */
 
 #define MOCKINGBIRD_VERSION_MAJOR 0
-#define MOCKINGBIRD_VERSION_MINOR 2
-#define MOCKINGBIRD_VERSION_PATCH 3
+#define MOCKINGBIRD_VERSION_MINOR 3
+#define MOCKINGBIRD_VERSION_PATCH 0
 
 /* ============================================================================
  * STATUS CODES
@@ -1096,9 +1096,10 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_player_get_stats(mockingbird_pl
  * copies into its ring before returning. capture_ts_us is the monotonic
  * timestamp of the FIRST sample in the buffer.
  *
- * Returns MOCKINGBIRD_ERR_NO_MEMORY equivalent (logged as ring overflow in stats)
- * if the SPSC ring is full; the engine drops the oldest frames silently
- * to keep capture lock-free. */
+ * When the ring is full the samples that do not fit are dropped, the newest
+ * ones, and counted in frames_dropped_capture; the call still returns
+ * MOCKINGBIRD_OK. A frame_count above pcm_ring_frames is refused with
+ * MOCKINGBIRD_ERR_INVALID_ARG. */
 MOCKINGBIRD_API mockingbird_status_t mockingbird_push_pcm(mockingbird_engine_t*  engine,
                                         const int16_t*   samples,
                                         uint32_t         frame_count,

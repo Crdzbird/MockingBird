@@ -46,7 +46,7 @@ void DetectorBank::init(mockingbird_engine* e) {
 void DetectorBank::denoise(mockingbird_engine* e, int16_t* frame, uint32_t n, bool quiet) {
     if (!preproc_) return;
     if (quiet) {
-        e->preproc_frames_skipped.fetch_add(1, std::memory_order_relaxed);
+        e->counters.preproc_frames_skipped.fetch_add(1, std::memory_order_relaxed);
         return;
     }
     preproc_->process(frame, n);
@@ -69,8 +69,8 @@ void DetectorBank::classify(mockingbird_engine* e, const int16_t* frame, uint32_
     hints.cadence_multiplier = t.degrade.cadence_multiplier();
     hints.inhibit            = t.degrade.inhibit();
     const ClassificationResult r = classifier_->feed(frame, n, hints);
-    if (r.ran)     e->sound_class_inferences.fetch_add(1, std::memory_order_relaxed);
-    if (r.skipped) e->sound_class_inferences_skipped.fetch_add(1, std::memory_order_relaxed);
+    if (r.ran)     e->counters.sound_class_inferences.fetch_add(1, std::memory_order_relaxed);
+    if (r.skipped) e->counters.sound_class_inferences_skipped.fetch_add(1, std::memory_order_relaxed);
     if (r.ready && r.confidence >= t.classifier_threshold && r.class_id >= 0) {
         emit_event(e, make_event(MOCKINGBIRD_EVT_SOUND_CLASS, segment_id, now_ts,
                                  static_cast<uint32_t>(r.class_id), r.confidence));

@@ -1,6 +1,7 @@
 // mockingbird_update_config: structural fields must match the creating config;
 // the tunable subset is copied under tune_mu and published by generation.
 #include "mockingbird/mockingbird.h"
+#include "api/guarded.hpp"
 #include "config_validation.hpp"
 #include "engine.hpp"
 
@@ -51,22 +52,20 @@ void copy_tunables(mockingbird_config_t& live, const mockingbird_config_t& cfg) 
 extern "C" {
 MOCKINGBIRD_API mockingbird_status_t mockingbird_update_config(mockingbird_engine_t* e, const mockingbird_config_t* cfg) {
     if (e == nullptr || cfg == nullptr) return MOCKINGBIRD_ERR_INVALID_ARG;
-    try {
+    return mockingbird::guarded([&]() -> mockingbird_status_t {
         const mockingbird_status_t v = mockingbird::validate_config(*cfg);
         if (v != MOCKINGBIRD_OK) return v;
         if (!same_structure(*cfg, e->cfg))               return MOCKINGBIRD_ERR_INVALID_ARG;
         if (enables_missing_detector(*cfg, e->cfg))      return MOCKINGBIRD_ERR_INVALID_ARG;
         {
-            std::lock_guard lk(e->tune_mu);
-            copy_tunables(e->live_cfg, *cfg);
+            std::lock_guard lk(e->tuning.mu);
+            copy_tunables(e->tuning.cfg, *cfg);
         }
-        e->wake_batch_samples.store(mockingbird::batch_samples_for(e->cfg, cfg->worker_batch_frames),
+        e->worker_wake.batch_samples.store(mockingbird::batch_samples_for(e->cfg, cfg->worker_batch_frames),
                                     std::memory_order_relaxed);
-        e->tune_generation.fetch_add(1, std::memory_order_release);
+        e->tuning.generation.fetch_add(1, std::memory_order_release);
         return MOCKINGBIRD_OK;
-    } catch (...) {
-        return MOCKINGBIRD_ERR_INTERNAL;
-    }
+    });
 }
 
 }
