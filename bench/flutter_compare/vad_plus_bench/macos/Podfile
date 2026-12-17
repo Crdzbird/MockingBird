@@ -29,6 +29,10 @@ flutter_macos_podfile_setup
 target 'Runner' do
   use_frameworks!
 
+  ENV['ORT_POD_VERSION'] = '1.24.1'
+  pod 'onnxruntime-c', :podspec => '../../runtime/onnxruntime-c.podspec'
+  pod 'onnxruntime-objc', :podspec => '../../runtime/onnxruntime-objc.podspec'
+
   flutter_install_all_macos_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths

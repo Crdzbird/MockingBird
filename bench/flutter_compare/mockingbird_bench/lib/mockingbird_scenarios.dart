@@ -4,8 +4,8 @@ import 'package:harness/harness.dart';
 
 class MockingbirdScenarios {
   MockingbirdScenarios(BenchPaths paths)
-      : silero = paths.fixture('silero_vad.onnx'),
-        yamnet = paths.fixture('yamnet_3s.onnx');
+      : silero = paths.silero,
+        yamnet = paths.yamnet;
 
   final String silero;
   final String yamnet;

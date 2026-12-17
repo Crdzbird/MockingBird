@@ -23,7 +23,7 @@ Worker::Worker(mockingbird_engine* e)
 void Worker::run() {
     while (true) {
         if (drain_ring()) {
-            last_seen_wake_ = e_->worker_wake.count.load(std::memory_order_acquire);
+            last_seen_wake_ = e_->worker_wake.count();
             continue;
         }
         if (e_->stop_requested.load(std::memory_order_acquire)) break;
@@ -49,12 +49,11 @@ bool Worker::drain_ring() {
 }
 
 void Worker::park() {
-    const uint64_t cur = e_->worker_wake.count.load(std::memory_order_acquire);
-    if (cur == last_seen_wake_) {
-        e_->worker_wake.count.wait(cur, std::memory_order_acquire);
+    if (e_->worker_wake.count() == last_seen_wake_) {
+        e_->worker_wake.park(last_seen_wake_);
         e_->counters.worker_wakeups.fetch_add(1, std::memory_order_relaxed);
     }
-    last_seen_wake_ = e_->worker_wake.count.load(std::memory_order_acquire);
+    last_seen_wake_ = e_->worker_wake.count();
 }
 
 void Worker::tap(const int16_t* samples) {

@@ -1,3 +1,7 @@
+## 0.6.1
+
+- The worker sleeps on a semaphore instead of `std::atomic::wait`, as on the other platforms, where that can lose a wakeup.
+
 ## 0.6.0
 
 - Noise suppression runs RNNoise's int8 weights: about a quarter of the CPU and a library about 4 MB smaller, with the same quality. On x86 it uses SSE4.1 or AVX2 kernels, chosen when the engine starts.

@@ -9,7 +9,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final paths = BenchPaths.fromEnvironment();
   final fixture = Fixture.standard(paths);
-  final runner = BenchRunner('mockingbird', paths);
+  final runner = BenchRunner('mockingbird');
   try {
     for (final scenario in MockingbirdScenarios(paths).all) {
       await runner.run(

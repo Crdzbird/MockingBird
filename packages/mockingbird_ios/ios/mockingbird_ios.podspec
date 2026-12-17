@@ -37,7 +37,7 @@ end
 
 Pod::Spec.new do |s|
   s.name          = package
-  s.version       = '0.6.0'
+  s.version       = '0.6.1'
   s.summary       = 'iOS implementation of the mockingbird Flutter plugin.'
   s.homepage      = 'https://github.com/Crdzbird/MockingBird'
   s.license       = { :type => 'MIT', :file => '../LICENSE' }

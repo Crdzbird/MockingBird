@@ -12,7 +12,7 @@ Future<void> main() async {
   sherpa.initBindings();
   final paths = BenchPaths.fromEnvironment();
   final fixture = Fixture.standard(paths);
-  final runner = BenchRunner('sherpa_onnx', paths);
+  final runner = BenchRunner('sherpa_onnx');
   const ced = 'sherpa-onnx-ced-tiny-audio-tagging-2024-04-19';
   try {
     await runner.run(

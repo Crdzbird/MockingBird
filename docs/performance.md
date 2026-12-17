@@ -6,6 +6,7 @@ Back to the [README](../README.md).
 - [Latency](#latency)
 - [Settings that matter](#settings-that-matter)
 - [The web build](#the-web-build)
+- [Against its own past](#against-its-own-past)
 - [Against other packages](#against-other-packages)
 - [Accuracy](#accuracy)
 - [Measured and not adopted](#measured-and-not-adopted)
@@ -28,7 +29,7 @@ Back to the [README](../README.md).
 | everything on, with Opus, without keywords | 2.91% |
 | everything on, quiet room at -75 dBFS | 0.32% |
 
-Each row is the median of three runs of 0.6.0. The shared embedding model is
+Each row is the median of three runs of 0.6.0, and 0.6.1 costs the same. The shared embedding model is
 nearly all of a keyword's cost, so more keywords add little. In a quiet room only
 its mel model runs, at 0.24%. On a Pixel 7 Pro one keyword costs 2.7% of a core.
 
@@ -90,10 +91,32 @@ Under V8 on an M3 Max, as a share of one core:
 | Configuration | SIMD | Without SIMD |
 |---|---|---|
 | Silero VAD and YAMNet together | 6.6% | 12.2% |
-| fast VAD, anomaly gate, RNNoise and Opus | 2.24% | 3.90% |
+| fast VAD, anomaly gate, RNNoise and Opus | 1.25% | 2.73% |
 
 Fast voice detection and the anomaly gate cost about the same as native. SIMD
 halves the cost of noise suppression and of the networks.
+
+## Against its own past
+
+`bench/history.sh` builds older commits next to the working tree and runs both
+benchmarks on each in turn. Every build links the same ONNX Runtime, and each
+engine uses its own models. Medians of three rounds on an M3 Max, where Auris is
+the engine's former name, at commit 1b977d4:
+
+| | Auris | 0.2.3 | 0.6.1 |
+|---|---|---|---|
+| RNNoise | 2.39% | 2.46% | 0.68% |
+| neural VAD | 0.52% | 0.52% | 0.41% |
+| YAMNet, 1000 ms cadence | 1.50% | 1.63% | 1.64% |
+| everything on, with Opus | 4.64% | 4.68% | 2.93% |
+| everything on, quiet room | 0.47% | 0.48% | 0.36% |
+| packet delay, neural VAD and YAMNet, p99 | 17.9 ms | 18.5 ms | 0.5 ms |
+| packet delay, everything on, p99 | 17.9 ms | 18.6 ms | 0.7 ms |
+
+This is the CMake build, as on Linux, Windows and Android. Apple packages ran
+RNNoise's cheaper weights all along, so there only the packet delay improved.
+
+A thread on an efficiency core needs about twice the CPU time of the tables here.
 
 ## Against other packages
 

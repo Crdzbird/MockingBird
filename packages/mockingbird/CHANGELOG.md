@@ -1,3 +1,8 @@
+## 0.6.1
+
+- `stop` and audio pushed by the host can no longer wait forever on a worker that missed its wakeup. The worker slept through libc++'s `std::atomic::wait`, which can lose one (llvm.org/PR109290); it now sleeps on the platform's own semaphore, at the same latency and CPU cost. An older build hung in a benchmark in just this way; it never happened again in 79 million tries, so the cause is likely rather than proven.
+- The comparison with other packages is measured again, with their current versions, and against 0.2.3 and the last commit named Auris.
+
 ## 0.6.0
 
 - On Android, Linux and Windows noise suppression costs about a quarter of what it did: 0.64% of an M3 Max core instead of 2.25%, and everything on with Opus 2.9% instead of 4.5%. RNNoise now runs the int8 version of its weights there, as it already did on iOS and macOS, and the output is as good: the same SI-SDR to 0.01 dB on noisy LibriSpeech at 10, 5 and 0 dB.
