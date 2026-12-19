@@ -16,6 +16,7 @@ and how to install it, start with the
 - [Speaker verification](#speaker-verification)
 - [Keeping it cheap on phones](#keeping-it-cheap-on-phones)
 - [Web](#web)
+- [Upgrading from 0.1.0](#upgrading-from-010)
 
 ## Models on first use
 
@@ -370,3 +371,34 @@ in the module and Web Audio plays it, scheduled 40 to
 250 ms ahead depending on how punctual the page's timers are. See
 [mockingbird_web](https://pub.dev/packages/mockingbird_web) for the details and
 for hosting the files on a CDN.
+
+## Upgrading from 0.1.0
+
+Version 0.1.0 was the last one on pub.dev before 0.6.1. Most apps need no code
+changes. Check these points:
+
+- **The sound classification model is downloaded.**
+  `MockingbirdModels.soundClassPath()` fetches 5 MB the first time, so release
+  builds need network permission, and
+  [bundling it](#models-on-first-use) is still possible.
+  `MockingbirdModels.soundClassAsset` is gone.
+- **Models are `.ort` files.** Only apps that bring their own `.onnx` models have
+  to convert them, as [models.md](models.md) describes. The bundled ones are
+  already converted.
+- **There are new events.** `MockingbirdEvent` is sealed, so a `switch` over it
+  that has no `_` case stops compiling until it handles the new ones. The same
+  goes for `MockingbirdCodec`, which gained `oggOpus`.
+- **Opus with 30 ms frames is refused.** `MockingbirdEngine.create` throws a
+  `MockingbirdException` for it. In 0.1.0 such an engine started and sent
+  nothing. Use 10 or 20 ms.
+- **Long segments are split.** `segments.maxMs` and `segments.postRollMs` now do
+  what they say, so segments can end at other moments than before.
+- **Speech begins earlier.** With the neural voice detector,
+  `MockingbirdSpeechBeginEvent.timestampUs` is when speech started, not when the
+  detector was sure of it.
+- **`start(pollInterval:)` only paces `stats`** on native platforms, every 250 ms
+  by default. Events and packets arrive as soon as they are ready.
+
+`start` and `stop` work as before. `startAsync` and `stopAsync` do the same
+without holding up the interface while the microphone opens. The
+[changelog](../packages/mockingbird/CHANGELOG.md) lists everything that is new.
