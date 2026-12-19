@@ -70,9 +70,8 @@ On iOS and macOS the CPU cost has not improved: every row is within 0.2 points
 of where it was. What did change there is the size, the memory and the delay
 of live packets. With YAMNet on, the slowest 1% took 18 ms in both older
 versions and take 0.5 ms now. On Android, Linux and Windows noise suppression
-also costs about a quarter of what it did.
-[Performance](performance.md)
-has those figures.
+also costs a quarter to a half of what it did.
+[Performance](performance.md#cpu-cost) has those figures.
 
 The same engine as WebAssembly, run under V8 (the engine inside Chrome) on the
 same input. The web build is single-threaded. It ships twice: with WebAssembly
