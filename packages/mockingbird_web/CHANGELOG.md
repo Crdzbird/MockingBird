@@ -1,3 +1,7 @@
+## 0.6.1
+
+- The WebAssembly modules are rebuilt from the 0.6.1 engine. They behave as in 0.6.0.
+
 ## 0.6.0
 
 - Capture keeps its place between blocks when the browser opens the microphone at a rate other than 16 kHz. Audio captured at 44.1, 48 or 96 kHz used to run up to 3% long, with small jumps between blocks.

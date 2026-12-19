@@ -11,7 +11,9 @@ dependencies:
     sdk: flutter
   harness:
     path: ../harness
-  sherpa_onnx: ^1.13.8
+  sherpa_onnx: ^2.0.4
 
 flutter:
+  config:
+    enable-macos-arm64-only: true
   uses-material-design: false

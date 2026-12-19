@@ -207,7 +207,7 @@ The example app in `packages/mockingbird/example` is a live demo with presets
 slider that retunes the running engine, an RNNoise toggle, a level meter and the
 full stats card.
 
-Toolchain used for the current release: Flutter 3.47.6, Dart 3.11, Xcode 27,
+Toolchain used for the current release: Flutter 3.50.2, Dart 3.14, Xcode 27,
 Android NDK r30, compileSdk 37, minSdk 21. The example uses Gradle 9.9.4 and
 Android Gradle plugin 9.4.1, with the built-in Kotlin that version 9 of the
 plugin provides; the Android package is migrated to it too.

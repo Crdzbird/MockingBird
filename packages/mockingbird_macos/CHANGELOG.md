@@ -1,3 +1,7 @@
+## 0.6.1
+
+- The worker sleeps on the platform's own semaphore instead of `std::atomic::wait`, which can lose a wakeup in libc++ (llvm.org/PR109290) and leave `stop` waiting forever.
+
 ## 0.6.0
 
 - The resamplers around noise suppression are 3.5 times faster.

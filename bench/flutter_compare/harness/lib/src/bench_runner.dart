@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:harness/src/bench_paths.dart';
 import 'package:harness/src/bench_result.dart';
 import 'package:harness/src/cpu_clock.dart';
 import 'package:harness/src/rss_sampler.dart';
@@ -8,15 +7,10 @@ import 'package:harness/src/rss_sampler.dart';
 typedef BenchBody = Future<Map<String, num>> Function();
 
 class BenchRunner {
-  BenchRunner(this.library, this.paths) {
-    Directory(paths.resultsDir).createSync(recursive: true);
-    _sink = paths.resultFile(library).openWrite();
-  }
+  BenchRunner(this.library);
 
   final String library;
-  final BenchPaths paths;
   final CpuClock _cpu = CpuClock();
-  late final IOSink _sink;
 
   Future<BenchResult> run(
     String scenario,
@@ -40,14 +34,9 @@ class BenchRunner {
       rssPeakMb: rss.peakMb,
       counters: counters,
     );
-    final line = result.toJsonLine();
-    stdout.writeln('BENCH $line');
-    _sink.writeln(line);
+    stdout.writeln('BENCH ${result.toJsonLine()}');
     return result;
   }
 
-  Future<void> close() async {
-    await _sink.flush();
-    await _sink.close();
-  }
+  Future<void> close() => stdout.flush();
 }

@@ -8,7 +8,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final paths = BenchPaths.fromEnvironment();
   final fixture = Fixture.standard(paths);
-  final runner = BenchRunner('vad', paths);
+  final runner = BenchRunner('vad');
   try {
     await runner.run(
       'vad_neural',

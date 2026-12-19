@@ -73,7 +73,7 @@ Measured on an Apple M3 Max with `bench_mockingbird 20`, three runs.
 - CPU, latency, memory and size against vad, vad_plus, sherpa_onnx and
   flutter_nnnoiseless at their newest versions.
 - The same against the engine's own past: the last commit under its former
-  name, Auris (cd101f0), and 0.2.3.
+  name, Auris (1b977d4), and 0.2.3.
 
 ## Rules for every phase
 
@@ -160,7 +160,8 @@ version numbers:
   macOS, where nothing changes. On LibriSpeech in ESC-50 noise both give the same
   SI-SDR to 0.01 dB, so only the int8 weights remain.
 - The x86 kernels cut the cost of RNNoise alone by about 40% under Rosetta.
-  They are not measured on an x86 machine here.
+  On CI's x86 machines RNNoise went from 4.84% to 1.23% of a core on Windows and
+  from 1.37% to 0.66% on Linux, one run each.
 - The resamplers now sum in float, in four lanes, so their output is not
   bit-identical: 0.08% of samples round to the next int16 value. The conformance
   digest is unchanged.
@@ -170,3 +171,26 @@ version numbers:
 - Dropped after measuring: binding ONNX Runtime tensors once, flushing
   denormals, and `-O3` for Apple builds. The figures are in
   [performance.md](performance.md#measured-and-not-adopted).
+
+### Phase 5: 0.6.1
+
+Auris to 0.6.1, on an M3 Max:
+
+| | Auris | 0.2.3 | 0.6.1 |
+|---|---|---|---|
+| Everything on, CMake build | 4.64% | 4.68% | 2.93% |
+| Everything on, Flutter macOS app | 3.02% | 3.18% | 3.13% |
+| Packet delay with YAMNet on, p99 | 17.9 ms | 18.5 ms | 0.5 ms |
+| Flutter macOS app, over an empty one | 59.1 MB | 22.0 MB | 22.1 MB |
+
+- In the Flutter app mockingbird uses less CPU for neural voice detection than
+  vad and vad_plus, and more than sherpa_onnx's bare detector. It classifies
+  sounds at a higher CPU cost than sherpa_onnx's CED tiny. The tables are in
+  [the package README](../packages/mockingbird/README.md#how-it-compares).
+- CPU cost on iOS and macOS did not improve over these phases.
+- The old Auris app hung once, its worker asleep with audio queued.
+  `std::atomic::wait` can lose a wakeup in libc++, and the engine still parked on
+  it, so 0.6.1 parks on the platform's semaphore. 79 million attempts did not
+  reproduce the hang, so this is the likely cause, not a proven one.
+- The first version of the comparison timed 0.2.3 without its models.
+  `summary.py` now rejects a run that detects nothing.

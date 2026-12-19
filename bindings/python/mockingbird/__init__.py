@@ -97,4 +97,4 @@ __all__ = [
     "wav_from_pcm16",
 ]
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"

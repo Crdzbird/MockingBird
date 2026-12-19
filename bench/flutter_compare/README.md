@@ -27,9 +27,12 @@ ONNX Runtime build.
   processed, segments, events) so the run can be checked for drops.
 - `cpu_share` is CPU seconds divided by audio seconds: the fraction of one core
   the package needs to keep up with real time.
-- Apps are built in release mode so Dart-side code runs ahead-of-time compiled,
-  and the `.app` bundle size is recorded as the footprint a package adds on top
-  of the Flutter template.
+- Apps are built in release mode for arm64 only, so Dart code runs ahead-of-time
+  compiled and every bundle is weighed the same way. The footprint of a package
+  is its `.app` minus the empty app's.
+- The apps take turns, several rounds each, so a busy moment on the machine
+  lands on every package. `summary.py` prints the median and the range, and
+  stops if a run detected nothing, which means its model did not load.
 
 ## Running
 
@@ -43,16 +46,26 @@ curl -sL -o gtcrn_simple.onnx https://github.com/k2-fsa/sherpa-onnx/releases/dow
 cp ../../../tests/fixtures/silero_vad.onnx .
 ```
 
-Then run every app, or one:
+Then run every app, or some, or this engine's past next to them:
 
 ```bash
 ./run.sh
-./run.sh sherpa_bench
+./run.sh sherpa_bench vad_bench
+REFS="8456757 1b977d4" ROUNDS=5 ./run.sh
 ```
 
-Results land in `results/<package>.jsonl`, one JSON line per scenario, plus
-`results/<app>.size.json` with the bundle size. The `vad` package downloads its
-model from a CDN at runtime, so that app needs network access.
+8456757 is 0.2.3 and 1b977d4 the last commit under the engine's former name,
+Auris. Results land in `results/<label>.jsonl`, one JSON line per scenario and
+round, and the bundle sizes in `results/sizes.json`. The `vad` package downloads
+its model from a CDN at runtime, so that app needs network access.
+
+`runtime/` holds stand-ins for two sources of ONNX Runtime that stopped working:
+Microsoft's CocoaPods host, whose certificate names another host, and its Swift
+package repository, which is gone. vad, vad_plus and Auris need them. Each gets
+the version it asks for, from Microsoft's GitHub releases.
+
+[`bench/history.sh`](../history.sh) compares the engine with its past without
+Flutter around it: CPU cost and packet latency through the C ABI.
 
 The web build is measured separately, because it has no Flutter app around it
 and processes each chunk inline on the caller's thread:
