@@ -186,8 +186,8 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           echo "UDID=$udid" >> "$GITHUB_ENV"
       - name: Integration tests
-        timeout-minutes: 25
-        run: flutter test integration_test -d "$UDID"
+        timeout-minutes: 35
+        run: python3 "$GITHUB_WORKSPACE/scripts/ios_integration_tests.py" "$UDID"
       - name: CocoaPods build
         run: |
           flutter config --no-enable-swift-package-manager
