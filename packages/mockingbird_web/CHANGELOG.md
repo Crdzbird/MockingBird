@@ -1,3 +1,7 @@
+## 1.0.0
+
+- The first stable version. The WebAssembly modules are rebuilt and behave as in 0.6.1.
+
 ## 0.6.1
 
 - The WebAssembly modules are rebuilt from the 0.6.1 engine. They behave as in 0.6.0.

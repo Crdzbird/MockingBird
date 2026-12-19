@@ -144,6 +144,10 @@ workspace that needs the local sources, such as the comparison benchmark, adds
 
 ## Releasing a version
 
+Versions follow semantic versioning since 1.0.0. Removing or changing something
+in the C ABI, the Dart API or the Go and Python bindings needs a new major
+version. Additions, new event types included, need a minor one.
+
 1. Add a section for the new version at the top of every package's changelog.
 2. Write the version everywhere:
 

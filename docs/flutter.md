@@ -374,7 +374,7 @@ for hosting the files on a CDN.
 
 ## Upgrading from 0.1.0
 
-Version 0.1.0 was the last one on pub.dev before 0.6.1. Most apps need no code
+Version 0.1.0 was the last one on pub.dev before 1.0.0. Most apps need no code
 changes. Check these points:
 
 - **The sound classification model is downloaded.**
@@ -386,8 +386,9 @@ changes. Check these points:
   to convert them, as [models.md](models.md) describes. The bundled ones are
   already converted.
 - **There are new events.** `MockingbirdEvent` is sealed, so a `switch` over it
-  that has no `_` case stops compiling until it handles the new ones. The same
-  goes for `MockingbirdCodec`, which gained `oggOpus`.
+  that has no `_` case stops compiling until it handles the new ones. Add one:
+  later minor versions can bring more events. The same goes for
+  `MockingbirdCodec`, which gained `oggOpus`.
 - **Opus with 30 ms frames is refused.** `MockingbirdEngine.create` throws a
   `MockingbirdException` for it. In 0.1.0 such an engine started and sent
   nothing. Use 10 or 20 ms.
