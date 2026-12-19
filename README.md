@@ -26,7 +26,7 @@ language:
 
 ## What it does
 
-| | |
+| Mockingbird | How |
 |---|---|
 | **Finds speech** | in any language, with a very cheap detector or a neural one that holds up better in noise |
 | **Names sounds** | speech, music, animals, alarms and more, 521 kinds in all |
