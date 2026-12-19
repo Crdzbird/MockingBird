@@ -4,7 +4,7 @@
 
 ## 0.6.0
 
-- Noise suppression runs RNNoise's int8 weights: about a quarter of the CPU and a library about 4 MB smaller, with the same quality. On x86 it uses SSE4.1 or AVX2 kernels, chosen when the engine starts.
+- Noise suppression runs RNNoise's int8 weights: about half the CPU on x86 and a quarter on arm64 and a library about 4 MB smaller, with the same quality. On x86 it uses SSE4.1 or AVX2 kernels, chosen when the engine starts.
 
 ## 0.5.0
 

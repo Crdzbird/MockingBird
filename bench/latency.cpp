@@ -44,6 +44,15 @@ struct Observed {
     bool                 heard = false;
 };
 
+/// Windows rounds any sleep up to its 15.6 ms timer, so the reader yields there.
+void wait_briefly() {
+#if defined(_WIN32)
+    std::this_thread::yield();
+#else
+    std::this_thread::sleep_for(std::chrono::microseconds(50));
+#endif
+}
+
 void feed(mockingbird_engine_t* e, const int16_t* chunk, uint64_t ts_us) {
     if (g_pushed) {
         mockingbird_push_pcm(e, chunk, kChunk, ts_us);
@@ -102,7 +111,7 @@ void run(const char* name, mockingbird_config_t cfg, const std::vector<int16_t>&
     std::thread       host([&] {
         while (!done.load()) {
             collect(e, seen);
-            std::this_thread::sleep_for(std::chrono::microseconds(50));
+            wait_briefly();
         }
     });
     std::vector<Clock::time_point> pushed;

@@ -160,7 +160,8 @@ version numbers:
   macOS, where nothing changes. On LibriSpeech in ESC-50 noise both give the same
   SI-SDR to 0.01 dB, so only the int8 weights remain.
 - The x86 kernels cut the cost of RNNoise alone by about 40% under Rosetta.
-  They are not measured on an x86 machine here.
+  On CI's x86 machines RNNoise went from 4.84% to 1.23% of a core on Windows and
+  from 1.37% to 0.66% on Linux, one run each.
 - The resamplers now sum in float, in four lanes, so their output is not
   bit-identical: 0.08% of samples round to the next int16 value. The conformance
   digest is unchanged.

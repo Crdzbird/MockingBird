@@ -6,7 +6,7 @@
 
 ## 0.6.0
 
-- On Android, Linux and Windows noise suppression costs about a quarter of what it did: 0.64% of an M3 Max core instead of 2.25%, and everything on with Opus 2.9% instead of 4.5%. RNNoise now runs the int8 version of its weights there, as it already did on iOS and macOS, and the output is as good: the same SI-SDR to 0.01 dB on noisy LibriSpeech at 10, 5 and 0 dB.
+- On Android, Linux and Windows noise suppression costs much less: 0.64% of an M3 Max core instead of 2.25%, and everything on with Opus 2.9% instead of 4.5%. On the x86 machines of our CI it costs about a quarter of what it did on Windows and half on Linux. RNNoise now runs the int8 version of its weights there, as it already did on iOS and macOS, and the output is as good: the same SI-SDR to 0.01 dB on noisy LibriSpeech at 10, 5 and 0 dB.
 - The native library is about 4 MB smaller on Android, Linux and Windows, and each web module is 4 MB smaller, because the float copy of those weights is gone.
 - On x86 desktops and emulators RNNoise picks SSE4.1 or AVX2 kernels when the engine starts.
 - The resamplers around RNNoise are 3.5 times faster.
