@@ -106,7 +106,7 @@ extern "C" {
  * ========================================================================== */
 
 #define MOCKINGBIRD_VERSION_MAJOR 0
-#define MOCKINGBIRD_VERSION_MINOR 4
+#define MOCKINGBIRD_VERSION_MINOR 6
 #define MOCKINGBIRD_VERSION_PATCH 0
 
 /* ============================================================================
@@ -215,7 +215,9 @@ typedef enum mockingbird_event_type {
  * behaviour), which can stall and drop audio under that load. POWER_SAVING
  * asks for large buffers (Oboe PowerSaving). miniaudio maps DEFAULT and
  * LOW_LATENCY to its low-latency profile and POWER_SAVING to its
- * conservative one. Core Audio and HOST_PCM ignore it. Not live-tunable:
+ * conservative one. Core Audio is asked for 5 ms I/O buffers with
+ * LOW_LATENCY, 60 ms with POWER_SAVING and otherwise about one frame; voice
+ * processing on macOS sizes its own. HOST_PCM ignores it. Not live-tunable:
  * mockingbird_update_config refuses a change with MOCKINGBIRD_ERR_INVALID_ARG. */
 typedef enum mockingbird_capture_performance {
     MOCKINGBIRD_CAPTURE_PERFORMANCE_DEFAULT      = 0,
@@ -374,8 +376,9 @@ typedef struct mockingbird_config {
      * Live-tunable via mockingbird_update_config. */
     float    silence_gate_dbfs;
 
-    /* Adaptive degradation. When the worker cannot keep up (it spends more
-     * than degrade_busy_ppm of wall time processing over a ~1 s window, or the
+    /* Adaptive degradation. When the worker, or the thread that runs the slow
+     * models of a live capture, cannot keep up (it spends more than
+     * degrade_busy_ppm of wall time processing over a ~1 s window, or the
      * capture ring dropped frames), the engine sheds the most expensive
      * optional work in steps, and restores it after ~3 calm windows:
      *   level 1: sound-class inference cadence x2
@@ -490,8 +493,10 @@ typedef struct mockingbird_stats {
     /* Worker health. busy_ppm is the share of wall time the worker spent
      * processing frames over the most recent ~1 s window (parts per million;
      * 1000000 == saturated). max_frame_us is the longest single frame since
-     * start. wakeups counts worker thread parks/unparks; on mobile, wakeup
-     * rate is a better battery proxy than CPU share. */
+     * start. With live capture neither includes the sound classifier and
+     * speaker verification, which run on a thread of their own. wakeups counts
+     * worker thread parks/unparks; on mobile, wakeup rate is a better battery
+     * proxy than CPU share. */
     uint32_t  worker_busy_ppm;
     uint32_t  worker_max_frame_us;
     uint64_t  worker_wakeups;
@@ -844,8 +849,9 @@ MOCKINGBIRD_API mockingbird_status_t mockingbird_clear_keywords(mockingbird_engi
  *
  * While a target is set, each utterance of at least 0.5 s, from SPEECH_BEGIN
  * to SPEECH_END and at most its first 8 s, produces one
- * MOCKINGBIRD_EVT_SPEAKER. The comparison runs on the worker thread when the
- * utterance ends.
+ * MOCKINGBIRD_EVT_SPEAKER, stamped with the end of the utterance. With live
+ * capture the comparison runs beside the worker, so the event can follow
+ * SPEECH_END and SEGMENT_END; stop waits for it.
  * ========================================================================== */
 MOCKINGBIRD_API mockingbird_status_t mockingbird_set_speaker_model(mockingbird_engine_t* engine,
                                                  const char*           model_path);

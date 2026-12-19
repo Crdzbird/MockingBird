@@ -43,7 +43,6 @@ private:
     uint64_t                      consumed_      = 0;
     uint64_t                      onset_start_   = 0;
     int                           onset_count_   = 0;
-    int                           onset_needed_  = 2;
     bool                          cached_active_ = false;
 };
 

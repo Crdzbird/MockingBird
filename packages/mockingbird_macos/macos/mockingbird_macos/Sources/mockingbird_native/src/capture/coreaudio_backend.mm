@@ -27,6 +27,7 @@ mockingbird_status_t CoreAudioBackend::init(const mockingbird_config_t& cfg, Pcm
     impl_->user        = user;
     impl_->sample_rate = cfg.sample_rate_hz;
     impl_->channels    = cfg.channels;
+    impl_->scratch.resize(size_t{4096} * cfg.channels);
 
     const mockingbird_status_t opened = coreaudio_open_unit(*impl_, cfg);
     if (opened != MOCKINGBIRD_OK) return opened;

@@ -1,3 +1,15 @@
+## 0.6.0
+
+- Capture keeps its place between blocks when the browser opens the microphone at a rate other than 16 kHz. Audio captured at 44.1, 48 or 96 kHz used to run up to 3% long, with small jumps between blocks.
+- The capture worklet copies nothing between blocks.
+- Each module is 5.1 MB instead of 9.2 MB, and noise suppression costs about a fifth less with SIMD.
+
+## 0.5.0
+
+- Events and packets are delivered right after each chunk of audio instead of on a 50 ms timer.
+- Playback is scheduled 60 ms ahead of the audio clock at first, up to 250 ms while the page's timers run late and down to 40 ms while they keep up. It was always 120 ms.
+- The neural voice detector opens speech on one window when the model is at least 90% sure.
+
 ## 0.4.0
 
 - The modules are built with Emscripten 7.0.5 and ONNX Runtime 1.32.0. Their speed is unchanged.

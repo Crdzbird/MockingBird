@@ -53,7 +53,7 @@ The same build makes two benchmarks. Results are in
 - `bench_mockingbird [seconds]` pushes synthetic audio through the engine faster
   than real time and prints the CPU share per feature. The argument is the
   seconds of audio per configuration (default 30).
-- `bench_latency [seconds]` pushes speech at the pace of a microphone and prints
+- `bench_latency [seconds] [pushed]` delivers speech at the pace of a microphone and prints
   the p50, p95, p99 and maximum packet latency, and when the first
   `SPEECH_BEGIN` arrives (default 20).
 
@@ -181,11 +181,12 @@ browser builds give exactly the native detections: the same speech starts and
 the same sound classes in the same order.
 
 The web package's own tests run the module in Chrome with a synthetic
-microphone:
+microphone, and the capture worklet on its own in Node:
 
 ```bash
 cd packages/mockingbird_web
 CHROME_EXECUTABLE=../../scripts/chrome_fake_mic.sh flutter test --platform chrome
+node --test test/worklet
 ```
 
 The player works on the web through the same C code with the HOST_PCM backend,

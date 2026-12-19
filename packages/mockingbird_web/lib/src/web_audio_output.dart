@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
+import 'package:mockingbird_web/src/web_playback_lead.dart';
 import 'package:web/web.dart' as web;
 
 /// Plays what [pull] renders through Web Audio: every 20 ms it schedules
-/// buffers of the player's output back to back, 120 ms ahead of the
-/// context's clock, so the page's own timers set the pace of playout.
+/// buffers of the player's output back to back, ahead of the context's clock
+/// by a lead that follows how punctual the page's timers are.
 final class WebAudioOutput {
   /// Creates an output for [sampleRateHz] and [channels].
   factory WebAudioOutput({
@@ -30,9 +31,10 @@ final class WebAudioOutput {
   /// Renders the next frames.
   final Int16List Function(int frames) pull;
 
-  static const _lead = 0.12;
   static const _tick = Duration(milliseconds: 20);
   static const _grace = Duration(milliseconds: 200);
+
+  final WebPlaybackLead _lead = WebPlaybackLead();
 
   web.AudioContext? _context;
   Timer? _timer;
@@ -44,7 +46,7 @@ final class WebAudioOutput {
   Future<void> start() async {
     final context = _context ??= web.AudioContext();
     await Future.any([context.resume().toDart, Future<void>.delayed(_grace)]);
-    _next = context.currentTime + 0.05;
+    _next = context.currentTime + 0.02;
     _timer ??= Timer.periodic(_tick, (_) => _schedule());
     _schedule();
   }
@@ -68,9 +70,14 @@ final class WebAudioOutput {
   void _schedule() {
     final context = _context;
     if (context == null) return;
-    if (_next < context.currentTime) _next = context.currentTime + 0.02;
+    final now = context.currentTime;
+    if (_next < now) {
+      _lead.ranDry(now);
+      _next = now + 0.02;
+    }
+    _lead.onTime(now);
     final frames = sampleRateHz ~/ 50;
-    while (_next < context.currentTime + _lead) {
+    while (_next < now + _lead.seconds) {
       final buffer = context.createBuffer(channels, frames, sampleRateHz);
       final pcm = pull(frames);
       for (var c = 0; c < channels; c++) {

@@ -18,6 +18,13 @@ let nonSourceExcludes: [String] = [
     "third_party/opus/src/meson.build",
 ]
 
+let rnnoiseX86Excludes: [String] = [
+    "third_party/rnnoise/src/x86/x86cpu.c",
+    "third_party/rnnoise/src/x86/x86_dnn_map.c",
+    "third_party/rnnoise/src/x86/nnet_sse4_1.c",
+    "third_party/rnnoise/src/x86/nnet_avx2.c",
+]
+
 let opusArmExcludes: [String] = [
     "third_party/opus/celt/arm",
     "third_party/opus/silk/arm",
@@ -65,7 +72,8 @@ let package = Package(
             path: "Sources/mockingbird_native",
             exclude: [
                 "src/capture/miniaudio_impl.c",
-            ] + opusExcludes + opusArmExcludes + nonSourceExcludes,
+            ] + opusExcludes + opusArmExcludes + rnnoiseX86Excludes
+                + nonSourceExcludes,
             sources: [
                 "src",
                 "apple",

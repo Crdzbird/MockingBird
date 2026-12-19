@@ -23,10 +23,7 @@ void ingest_pcm(mockingbird_engine* e, const int16_t* samples, uint32_t frame_co
     }
 
     const size_t batch = e->worker_wake.batch_samples.load(std::memory_order_relaxed);
-    if (batch != 0 && written == frame_count &&
-        e->pcm_ring.size_relaxed() < batch) {
-        return;
-    }
+    if (written == frame_count && e->pcm_ring.size_relaxed() < batch) return;
     e->worker_wake.signal();
 }
 

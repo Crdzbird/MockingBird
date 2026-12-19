@@ -2,9 +2,12 @@
 // chunks at the pace a microphone delivers them, and a polling host records
 // when each packet and the first SPEECH_BEGIN come out. A packet's latency is
 // the time from the push that completed its 20 ms frame to its arrival, so
-// 0 means the engine added nothing. Only the public C ABI is used.
+// 0 means the engine added nothing. The chunks arrive as a live capture's do;
+// "pushed" sends them through mockingbird_push_pcm instead, where the slow
+// models run in line.
 //
-//   ./bench_latency [seconds]        (default 20)
+//   ./bench_latency [seconds] [pushed]        (default 20)
+#include "live_feed.hpp"
 #include "wav.hpp"
 
 #include <mockingbird/mockingbird.h>
@@ -23,6 +26,8 @@
 namespace {
 using Clock = std::chrono::steady_clock;
 
+bool g_pushed = false;
+
 constexpr uint32_t kChunk        = 160;
 constexpr uint64_t kChunkUs      = 10000;
 constexpr uint64_t kFrameUs      = 20000;
@@ -38,6 +43,14 @@ struct Observed {
     Clock::time_point    speech{};
     bool                 heard = false;
 };
+
+void feed(mockingbird_engine_t* e, const int16_t* chunk, uint64_t ts_us) {
+    if (g_pushed) {
+        mockingbird_push_pcm(e, chunk, kChunk, ts_us);
+        return;
+    }
+    bench::LiveFeed::deliver(chunk, kChunk, ts_us);
+}
 
 void collect(mockingbird_engine_t* e, Observed& out) {
     mockingbird_packet_t pkt{};
@@ -97,7 +110,7 @@ void run(const char* name, mockingbird_config_t cfg, const std::vector<int16_t>&
     for (size_t i = 0; (i + 1) * kChunk <= audio.size(); ++i) {
         std::this_thread::sleep_until(start + std::chrono::microseconds(i * kChunkUs));
         pushed.push_back(Clock::now());
-        mockingbird_push_pcm(e, audio.data() + i * kChunk, kChunk, kFirstTsUs + i * kChunkUs);
+        feed(e, audio.data() + i * kChunk, kFirstTsUs + i * kChunkUs);
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
     done = true;
@@ -110,7 +123,7 @@ void run(const char* name, mockingbird_config_t cfg, const std::vector<int16_t>&
 mockingbird_config_t base() {
     mockingbird_config_t c{};
     mockingbird_config_defaults(&c);
-    c.backend        = MOCKINGBIRD_BACKEND_HOST_PCM;
+    c.backend        = g_pushed ? MOCKINGBIRD_BACKEND_HOST_PCM : MOCKINGBIRD_BACKEND_MINIAUDIO;
     c.codec          = MOCKINGBIRD_CODEC_OPUS;
     c.enable_anomaly = 0;
     return c;
@@ -119,13 +132,16 @@ mockingbird_config_t base() {
 }
 
 int main(int argc, char** argv) {
-    setvbuf(stdout, nullptr, _IOLBF, 0);
+    setvbuf(stdout, nullptr, _IONBF, 0);
     const size_t      seconds = argc > 1 ? static_cast<size_t>(std::atoi(argv[1])) : 20;
+    g_pushed                  = argc > 2 && std::strcmp(argv[2], "pushed") == 0;
+    if (!g_pushed) bench::LiveFeed::install();
     const char*       env     = std::getenv("MOCKINGBIRD_BENCH_FIXTURES");
     const std::string dir     = env != nullptr ? env : MOCKINGBIRD_BENCH_FIXTURE_DIR;
     const std::string silero = dir + "/silero_vad.onnx", yamnet = dir + "/yamnet_3s.onnx";
     const auto        audio = bench::looped(bench::read_wav(dir + "/hello.wav"), seconds * 16000);
-    std::printf("Mockingbird %s, %zu s of speech at microphone pace per config\n\n", mockingbird_version_string(), seconds);
+    std::printf("Mockingbird %s, %zu s of %s speech at microphone pace per config\n\n",
+                mockingbird_version_string(), seconds, g_pushed ? "pushed" : "live");
 
     auto fast = base();
     run("fast VAD", fast, audio);

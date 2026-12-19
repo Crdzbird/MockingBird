@@ -1,3 +1,13 @@
+## 0.6.0
+
+- Noise suppression runs RNNoise's int8 weights: about a quarter of the CPU and a library about 4 MB smaller, with the same quality. On x86 it uses SSE4.1 or AVX2 kernels, chosen when the engine starts.
+
+## 0.5.0
+
+- With live capture, sound classification and speaker verification run on a thread of their own, so packets no longer wait behind them. The 99th percentile of a packet's delay with YAMNet on fell from 18 ms to about 1 ms on an M3 Max. `SPEAKER` events can now arrive shortly after `SEGMENT_END`; they still come from the worker and `stop` waits for them. Audio pushed by the host is processed as before, so offline output is unchanged.
+- The neural voice detector opens speech on one window when the model is at least 90% sure, 13 ms sooner on average with 0.4% more false starts in noise.
+- The capture worker asks for an audio thread's priority, where the system allows it, and wakes only when a whole frame has arrived.
+
 ## 0.4.0
 
 - The reduced ONNX Runtime is 1.32.0.

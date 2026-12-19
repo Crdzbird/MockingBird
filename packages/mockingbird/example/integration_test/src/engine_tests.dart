@@ -18,7 +18,7 @@ void engineTests() {
     final packets = <MockingbirdPacket>[];
     addTearDown(engine.packets.listen(packets.add).cancel);
     await push(engine, 10);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await until(() => packets.length >= 10);
     expect(packets.length, 10);
     expect(packets.fold<int>(0, (n, p) => n + p.data.length), 10 * 320 * 2);
   });
@@ -46,7 +46,6 @@ void engineTests() {
     final segments = <MockingbirdSegment>[];
     final sub = engine.segments.listen(segments.add);
     await push(engine, 25, amplitude: 6000);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
     engine.stop();
     await engine.dispose();
     await sub.cancel();
@@ -61,8 +60,7 @@ void engineTests() {
     addTearDown(engine.dispose);
     const amp = 8192;
     await push(engine, 10, amplitude: amp);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    final stats = await engine.stats.first;
+    final stats = await statsWhen(engine, (s) => s.packetsEmitted == 10);
     expect(stats.inputRmsDbfs, closeTo(20 * log(amp / 32768) / ln10, 0.5));
     var tapped = 0;
     for (var c = engine.readPcm(); c.isNotEmpty; c = engine.readPcm()) {
