@@ -1,6 +1,7 @@
-// A thread that runs lifecycle jobs one at a time in the order posted, so
-// opening and closing a device happens off the caller's thread. It starts on
-// the first post, which returns MOCKINGBIRD_OK once the job is queued. close
+// A thread that runs jobs one at a time in the order posted: opening and
+// closing a device off the caller's thread, or a model off the worker's. It
+// starts on the first post, which returns MOCKINGBIRD_OK once the job is
+// queued. close
 // refuses further posts, runs what is still queued and joins; it is
 // idempotent. A job must not throw and must not close its own thread.
 #pragma once
@@ -14,12 +15,12 @@
 #include <thread>
 
 namespace mockingbird {
-class LifecycleThread {
+class SerialThread {
 public:
-    LifecycleThread() = default;
-    LifecycleThread(const LifecycleThread&)            = delete;
-    LifecycleThread& operator=(const LifecycleThread&) = delete;
-    ~LifecycleThread();
+    SerialThread() = default;
+    SerialThread(const SerialThread&)            = delete;
+    SerialThread& operator=(const SerialThread&) = delete;
+    ~SerialThread();
 
     mockingbird_status_t post(std::function<void()> job);
     void close();

@@ -34,7 +34,7 @@ OSStatus set_stream_format(AudioComponentInstance unit, const mockingbird_config
 
 mockingbird_status_t coreaudio_open_unit(CoreAudioBackend::Impl& impl, const mockingbird_config_t& cfg) {
     impl.session_use = cfg.voice_processing != 0 ? SessionUse::VoiceCapture : SessionUse::Capture;
-    const mockingbird_status_t session = audio_session_acquire(impl.session_use, cfg.sample_rate_hz);
+    const mockingbird_status_t session = audio_session_acquire(impl.session_use, coreaudio_session_hint(cfg));
     if (session != MOCKINGBIRD_OK) return session;
     impl.session_held = true;
     impl.voice_requested = cfg.voice_processing;
@@ -57,6 +57,7 @@ mockingbird_status_t coreaudio_open_unit(CoreAudioBackend::Impl& impl, const moc
         impl.unit = nullptr;
         return MOCKINGBIRD_ERR_BACKEND;
     }
+    if (!voice) coreaudio_size_buffer(impl.unit, cfg);
     impl.voice_active = coreaudio_configure_voice(impl.unit, impl.voice_requested);
     return MOCKINGBIRD_OK;
 }

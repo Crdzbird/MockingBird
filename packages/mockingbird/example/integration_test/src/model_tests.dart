@@ -19,15 +19,13 @@ void modelTests() {
       )..start();
       addTearDown(engine.dispose);
       await push(engine, 250, pauseEvery: 25);
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-      var stats = await engine.stats.first;
+      var stats = await statsWhen(engine, (s) => s.packetsEmitted == 250);
       expect(stats.worker.soundClassInferences, 0);
       expect(stats.worker.soundClassInferencesSkipped, greaterThan(0));
       expect(stats.worker.wakeups, greaterThan(0));
       expect(stats.worker.degradationLevel, 0);
       await push(engine, 100, amplitude: 9000, from: 250, pauseEvery: 25);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      stats = await engine.stats.first;
+      stats = await statsWhen(engine, (s) => s.packetsEmitted == 350);
       expect(stats.worker.soundClassInferences, greaterThan(0));
     },
   );
@@ -41,8 +39,7 @@ void modelTests() {
     )..start();
     addTearDown(engine.dispose);
     await push(engine, 60, amplitude: 12000);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
-    final stats = await engine.stats.first;
+    final stats = await statsWhen(engine, (s) => s.pcmRingFillFrames < 320);
     expect(stats.framesCaptured, 60 * 320);
     expect(engine.isRunning, isTrue);
   });
@@ -67,7 +64,7 @@ void modelTests() {
       }).cancel,
     );
     await push(engine, 150, amplitude: 9000);
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await until(() => classes.isNotEmpty);
     expect(classes, isNotEmpty);
     for (final c in classes) {
       expect(c, inInclusiveRange(0, 520));

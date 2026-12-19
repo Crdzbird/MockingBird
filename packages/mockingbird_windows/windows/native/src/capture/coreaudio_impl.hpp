@@ -56,6 +56,8 @@ OSStatus coreaudio_enable_input_only(AudioComponentInstance unit);
 OSStatus coreaudio_play_silence(AudioComponentInstance unit, const AudioStreamBasicDescription& fmt);
 OSStatus coreaudio_select_input(AudioComponentInstance unit, const std::string& device_id,
                                 AudioUnitElement element);
+SessionHint coreaudio_session_hint(const mockingbird_config_t& cfg);
+void coreaudio_size_buffer(AudioComponentInstance unit, const mockingbird_config_t& cfg);
 uint32_t coreaudio_configure_voice(AudioComponentInstance unit, uint32_t requested);
 
 void coreaudio_watch_routes(CoreAudioBackend::Impl& impl);

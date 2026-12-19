@@ -1,3 +1,9 @@
+## 0.5.0
+
+- Events and packets are delivered right after each chunk of audio instead of on a 50 ms timer.
+- Playback is scheduled 60 ms ahead of the audio clock at first, up to 250 ms while the page's timers run late and down to 40 ms while they keep up. It was always 120 ms.
+- The neural voice detector opens speech on one window when the model is at least 90% sure.
+
 ## 0.4.0
 
 - The modules are built with Emscripten 7.0.5 and ONNX Runtime 1.32.0. Their speed is unchanged.

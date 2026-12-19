@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockingbird/mockingbird.dart';
 
+import 'host_audio.dart';
+
 const _liveMic = bool.fromEnvironment('MOCKINGBIRD_LIVE_MIC');
 
 bool get _android => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -38,8 +40,7 @@ void captureTests() {
     addTearDown(engine.dispose);
     for (var run = 0; run < 2; run++) {
       engine.start();
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      final stats = await engine.stats.first;
+      final stats = await statsWhen(engine, (s) => s.framesCaptured > 0);
       expect(stats.framesCaptured, greaterThan(0));
       expect(stats.capture.voiceProcessing.echoCancellation, isTrue);
       engine.stop();

@@ -36,13 +36,13 @@ ClassificationResult YamnetClassifier::pick_top(const float* scores, size_t tota
     return r;
 }
 
-ClassificationResult YamnetClassifier::run_inference(const float* samples) {
+ClassificationResult YamnetClassifier::classify() {
     ClassificationResult r;
     try {
         Ort::MemoryInfo mem = Ort::MemoryInfo::CreateCpu(OrtArenaAllocator, OrtMemTypeDefault);
         const std::array<int64_t, 2> shape{1, static_cast<int64_t>(kSampleCount)};
         Ort::Value input = Ort::Value::CreateTensor<float>(
-            mem, const_cast<float*>(samples), kSampleCount, shape.data(), shape.size());
+            mem, contiguous_.data(), kSampleCount, shape.data(), shape.size());
         const char* input_names[]  = {input_name_.c_str()};
         const char* output_names[] = {output_name_.c_str()};
         auto outputs = session_->Run(Ort::RunOptions{nullptr}, input_names, &input, 1,

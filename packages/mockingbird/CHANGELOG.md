@@ -1,3 +1,11 @@
+## 0.5.0
+
+- With live capture, sound classification and speaker verification run on a thread of their own, so packets no longer wait behind them. The 99th percentile of a packet's delay with YAMNet on fell from 18 ms to about 1 ms on an M3 Max. `SPEAKER` events can now arrive shortly after `SEGMENT_END`; they still come from the worker and `stop` waits for them. Audio pushed by the host is processed as before, so offline output is unchanged.
+- The neural voice detector opens speech on one window when the model is at least 90% sure, 13 ms sooner on average with 0.4% more false starts in noise.
+- The capture worker asks the system for an audio thread's priority and wakes only when a whole frame has arrived.
+- `MockingbirdCapturePerformance` now works on iOS and macOS: 5 ms buffers with `lowLatency`, 60 ms with `powerSaving`.
+- On the web, events and packets arrive right after each chunk of audio instead of on a 50 ms timer, and playback runs 40 to 250 ms ahead, depending on the page, instead of always 120 ms.
+
 ## 0.4.0
 
 - Silero VAD 6.3 replaces 6.2. On `bench/accuracy` it scores the same or higher F1 at every noise level and calls 29% of loud noise speech instead of 34%, at the same threshold. It costs 0.35% of an M3 Max core instead of 0.44%, and the bundled model is 2.2 MB instead of 3.4 MB. A 6.2 model an app brings itself still loads.

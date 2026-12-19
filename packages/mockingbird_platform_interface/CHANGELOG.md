@@ -1,3 +1,7 @@
+## 0.5.0
+
+- Version 0.5.0. Only documentation changed; `setWakeListener` is now implemented on the web as well.
+
 ## 0.4.0
 
 - Version 0.4.0. The bindings are generated with ffigen 23; the interface is unchanged.

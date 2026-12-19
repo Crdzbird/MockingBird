@@ -1,13 +1,13 @@
-// The lifecycle thread behind mockingbird_submit and mockingbird_player_submit.
-#include "lifecycle_thread.hpp"
+// The queue and its thread; posting never waits for a job.
+#include "serial_thread.hpp"
 
 #include <new>
 #include <utility>
 
 namespace mockingbird {
-LifecycleThread::~LifecycleThread() { close(); }
+SerialThread::~SerialThread() { close(); }
 
-mockingbird_status_t LifecycleThread::post(std::function<void()> job) {
+mockingbird_status_t SerialThread::post(std::function<void()> job) {
     try {
         std::lock_guard lk(mu_);
         if (closed_) return MOCKINGBIRD_ERR_INVALID_STATE;
@@ -29,7 +29,7 @@ mockingbird_status_t LifecycleThread::post(std::function<void()> job) {
     return MOCKINGBIRD_OK;
 }
 
-void LifecycleThread::close() {
+void SerialThread::close() {
     {
         std::lock_guard lk(mu_);
         closed_ = true;
@@ -38,7 +38,7 @@ void LifecycleThread::close() {
     if (thread_.joinable()) thread_.join();
 }
 
-void LifecycleThread::run() {
+void SerialThread::run() {
     for (;;) {
         std::function<void()> job;
         {

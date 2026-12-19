@@ -53,7 +53,7 @@ The same build makes two benchmarks. Results are in
 - `bench_mockingbird [seconds]` pushes synthetic audio through the engine faster
   than real time and prints the CPU share per feature. The argument is the
   seconds of audio per configuration (default 30).
-- `bench_latency [seconds]` pushes speech at the pace of a microphone and prints
+- `bench_latency [seconds] [pushed]` delivers speech at the pace of a microphone and prints
   the p50, p95, p99 and maximum packet latency, and when the first
   `SPEECH_BEGIN` arrives (default 20).
 

@@ -59,7 +59,7 @@ mockingbird_status_t CoreAudioOutput::start() {
     if (impl_->unit == nullptr) return MOCKINGBIRD_ERR_INVALID_STATE;
     if (impl_->running) return MOCKINGBIRD_ERR_ALREADY_RUNNING;
     if (!impl_->session_held) {
-        const mockingbird_status_t s = audio_session_acquire(SessionUse::Playback, 0);
+        const mockingbird_status_t s = audio_session_acquire(SessionUse::Playback, {});
         if (s != MOCKINGBIRD_OK) return s;
         impl_->session_held = true;
     }

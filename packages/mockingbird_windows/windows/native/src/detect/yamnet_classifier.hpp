@@ -21,7 +21,8 @@ public:
     static constexpr size_t kClassCount  = 521;
 
     mockingbird_status_t       init(const mockingbird_config_t& cfg) override;
-    ClassificationResult feed(const int16_t* frame, uint32_t n, const FeedHints& hints) override;
+    ClassifierStep       feed(const int16_t* frame, uint32_t n, const FeedHints& hints) override;
+    ClassificationResult classify() override;
 
 private:
     mockingbird_status_t       load_session(const mockingbird_config_t& cfg);
@@ -30,7 +31,6 @@ private:
     bool                 inference_due(const FeedHints& hints);
     bool                 window_all_quiet() const;
     void                 linearize();
-    ClassificationResult run_inference(const float* samples);
     ClassificationResult pick_top(const float* scores, size_t total);
 
     std::unique_ptr<Ort::Session> session_;

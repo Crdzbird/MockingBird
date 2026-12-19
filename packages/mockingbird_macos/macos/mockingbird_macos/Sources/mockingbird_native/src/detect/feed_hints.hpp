@@ -1,5 +1,5 @@
-// Per-frame steering for the classifier from the silence gate and the
-// degradation policy.
+// Per-frame steering for the classifier from the silence gate, the
+// degradation policy and an inference that is still running.
 #pragma once
 
 #include <cstdint>
@@ -9,6 +9,7 @@ struct FeedHints {
     bool     quiet              = false;
     uint32_t cadence_multiplier = 1;
     bool     inhibit            = false;
+    bool     busy               = false;
 };
 
 }

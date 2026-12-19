@@ -15,7 +15,7 @@ Future<List<MockingbirdPacket>> _opus(int frames) async {
   final packets = <MockingbirdPacket>[];
   final sub = engine.packets.listen(packets.add);
   await push(engine, frames, amplitude: 6000);
-  await Future<void>.delayed(const Duration(milliseconds: 400));
+  await until(() => packets.length >= frames);
   engine.stop();
   await sub.cancel();
   await engine.dispose();
@@ -43,7 +43,10 @@ void playerTests() {
     addTearDown(player.dispose);
     await player.start();
     packets.forEach(player.push);
-    await Future<void>.delayed(const Duration(milliseconds: 1600));
+    await until(() {
+      final s = player.readStats();
+      return s.played >= 50 && s.framesRendered > 16000;
+    });
     final s = player.readStats();
     expect(s.played, 50);
     expect(s.framesRendered, greaterThan(16000));
