@@ -1,3 +1,7 @@
+## 1.0.0
+
+- The first stable version. The engine is the one in 0.6.1.
+
 ## 0.6.1
 
 - The worker sleeps on a semaphore instead of `std::atomic::wait`, as on the other platforms, where that can lose a wakeup.

@@ -1,3 +1,7 @@
+## 1.0.0
+
+- The first stable version, with the same interface as 0.6.1.
+
 ## 0.6.1
 
 - Version bump to match the native engine.

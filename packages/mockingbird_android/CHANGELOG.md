@@ -1,3 +1,7 @@
+## 1.0.0
+
+- The first stable version. The engine is the one in 0.6.1.
+
 ## 0.6.1
 
 - On Android a player that was paused and quickly resumed could stop working: `resume` failed with a backend error, and kept failing until the player was recreated. Android sometimes goes on reporting a stopped stream as running and refuses to start it, so the player now opens a new one.
