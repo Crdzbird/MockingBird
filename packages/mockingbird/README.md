@@ -166,12 +166,12 @@ subtype carries a typed payload: `MockingbirdSoundClassEvent.category`,
 `MockingbirdAnomalyEvent.reasons`, `MockingbirdDegradationEvent.level`.
 
 On Android, iOS, macOS, Linux and Windows the engine wakes Dart by posting to
-a `RawReceivePort` as soon as it queues an event or packet, and Dart
-drains both queues right away, so a detection reaches `engine.events` within a
+a `RawReceivePort` as soon as it queues an event or packet; on the web, where
+the engine runs on the main thread, each chunk of audio is followed by a wake.
+Dart drains both queues right away, so a detection reaches `engine.events` within a
 frame. The wake carries no data and repeats only after Dart has drained, so a
 burst of frames costs one wake. `pollInterval` on `start` then only paces
-`engine.stats`, every 250 ms by default. On the web, where the engine runs on
-the main thread, a timer drains the queues every 50 ms. Either way every object
+`engine.stats`, every 250 ms by default. Every object
 on the Dart side is a copy the engine no longer owns. A native error while
 draining surfaces as a `MockingbirdException` on `engine.events`. The engine
 posts messages and never calls Dart code, so an isolate that goes away
@@ -218,13 +218,13 @@ than asked for.
 **Capture mode.** `MockingbirdPerformanceConfig.capture` chooses how the
 platform runs the microphone:
 
-| Value | Android (Oboe) | Linux, Windows (miniaudio) |
-|---|---|---|
-| `normal` (default) | `PerformanceMode::None`, the regular input path with larger buffers | low-latency profile |
-| `lowLatency` | `PerformanceMode::LowLatency`, AAudio MMAP where available; the only mode before 0.2.3 | low-latency profile |
-| `powerSaving` | `PerformanceMode::PowerSaving` | conservative profile |
+| Value | Android (Oboe) | iOS, macOS (Core Audio) | Linux, Windows (miniaudio) |
+|---|---|---|---|
+| `normal` (default) | `PerformanceMode::None`, the regular input path with larger buffers | one engine frame on iOS, the device's own buffer on macOS | low-latency profile |
+| `lowLatency` | `PerformanceMode::LowLatency`, AAudio MMAP where available; the only mode before 0.2.3 | 5 ms buffers | low-latency profile |
+| `powerSaving` | `PerformanceMode::PowerSaving` | 60 ms buffers | conservative profile |
 
-iOS, macOS and the web ignore it. `normal` is the default because low-latency
+The web ignores it. `normal` is the default because low-latency
 input shares the audio DSP with the camera pipeline on phones such as the
 Pixel 7 Pro, where it stalled and delivered only about a quarter of the audio
 while the camera ran. It cannot change on a running engine: `updateConfig`
@@ -435,7 +435,7 @@ utterances, for at most 0.7% false accepts.
 The pub.dev packages below each cover part of the same job. The first table is
 about scope; the second is measured.
 
-| | mockingbird | vad_plus 0.3.1 | vad 0.0.8 | sherpa_onnx 1.13.8 | flutter_nnnoiseless 1.4.0 | record 7.1.1 |
+| | mockingbird | vad_plus 0.4.0 | vad 0.0.8 | sherpa_onnx 2.0.4 | flutter_nnnoiseless 1.4.2 | record 7.2.0 |
 |---|---|---|---|---|---|---|
 | Microphone capture | yes | yes | yes, through `record` | no | no | yes |
 | Push your own PCM | yes | yes | yes | yes | yes | no |
@@ -462,56 +462,80 @@ Each package ran in its own release-mode Flutter macOS app on an Apple M3 Max,
 processing the same 80 s of 16 kHz audio (speech, music, an animal, silence)
 pushed in the chunk size the package expects. The figure is process CPU time
 divided by audio time: the share of one core needed to keep up with real time.
-Memory is the peak resident size during the run. The harness, inputs and raw
-results are in
+Memory is the peak resident size during the run. Each figure is the median of
+five rounds in which the apps took turns, on Flutter 3.50.2. The harness and
+inputs are in
 [`bench/flutter_compare`](https://github.com/Crdzbird/MockingBird/tree/main/bench/flutter_compare).
 
 | Task | Package and model | Share of one core | Peak RSS |
 |---|---|---|---|
-| Neural voice detection | mockingbird, Silero v6 | 0.67% | 145 MB |
-| | sherpa_onnx, Silero v5 | 0.43% | 144 MB |
-| | vad_plus, Silero v6 | 1.69% | 152 MB |
-| | vad, Silero v5 | 2.07% | 166 MB |
-| Noise suppression | mockingbird, RNNoise 0.2 full model | 1.12% | 141 MB |
-| | flutter_nnnoiseless, RNNoise classic model | 0.60% | 112 MB |
-| | sherpa_onnx, gtcrn | 4.26% | 154 MB |
-| Sound classification, 1 s cadence | mockingbird, YAMNet (521 classes) | 1.80% | 164 MB |
-| | sherpa_onnx, CED tiny fp32 | 1.28% | 174 MB |
-| | sherpa_onnx, CED tiny int8 | 1.14% | 177 MB |
-| Fast voice detection | mockingbird, libfvad | 0.14% | 114 MB |
-| Anomaly gate | mockingbird | 0.07% | 145 MB |
-| Everything on, with Opus | mockingbird | 3.19% | 193 MB |
+| Neural voice detection | mockingbird, Silero v6.3 | 0.74% | 118 MB |
+| | sherpa_onnx, Silero v6.3 | 0.30% | 135 MB |
+| | vad_plus, Silero v6 | 1.37% | 143 MB |
+| | vad, Silero v5 | 1.97% | 162 MB |
+| Noise suppression | mockingbird, RNNoise 0.2 full model | 1.16% | 118 MB |
+| | flutter_nnnoiseless, RNNoise classic model | 0.60% | 109 MB |
+| | sherpa_onnx, gtcrn | 3.96% | 147 MB |
+| Sound classification, 1 s cadence | mockingbird, YAMNet int8 (521 classes) | 2.00% | 132 MB |
+| | sherpa_onnx, CED tiny fp32 | 1.20% | 178 MB |
+| | sherpa_onnx, CED tiny int8 | 1.04% | 175 MB |
+| Fast voice detection | mockingbird, libfvad | 0.14% | 108 MB |
+| Anomaly gate | mockingbird | 0.09% | 116 MB |
+| Everything on, with Opus | mockingbird | 3.13% | 156 MB |
 
-These rows were measured with the float YAMNet model. The int8 model that ships
-now is a third of the size and, in the engine's own benchmark on the same
-machine, costs about 0.1 percentage points more CPU at the 1 s cadence.
+The same app built from this engine's past, in the same rounds. Auris is its
+former name, at the last commit that used it:
+
+| Task | Auris | 0.2.3 | 0.6.1 |
+|---|---|---|---|
+| Neural voice detection | 0.69% | 0.75% | 0.74% |
+| Noise suppression | 1.10% | 1.27% | 1.16% |
+| Sound classification | 1.86% | 2.00% | 2.00% |
+| Everything on, with Opus | 3.02% | 3.18% | 3.13% |
+| Peak RSS, everything on | 182 MB | 166 MB | 156 MB |
+| Added to an empty app, arm64 | 59.1 MB | 22.0 MB | 22.1 MB |
+
+On iOS and macOS the CPU cost has not improved: every row is within 0.2 points
+of where it was. What did change there is the size, the memory and the delay
+of live packets. With YAMNet on, the slowest 1% took 18 ms in both older
+versions and take 0.5 ms now. On Android, Linux and Windows noise suppression
+also costs about a quarter of what it did.
+[Performance](https://github.com/Crdzbird/MockingBird/blob/main/docs/performance.md)
+has those figures.
 
 The same engine as WebAssembly, run under V8 (the engine inside Chrome) on the
 same input. The web build is single-threaded. It ships twice: with WebAssembly
 SIMD, which Chrome 91, Firefox 89 and Safari 16.4 and later run and which the
-package picks automatically, and without it for older browsers. Both columns
-come from one session; the packet and segment counts match the native run
-exactly in both.
+package picks automatically, and without it for older browsers.
 
 | Task | mockingbird_web (WebAssembly) | SIMD | Without SIMD |
 |---|---|---|---|
-| Fast voice detection | libfvad | 0.02% | 0.02% |
-| Anomaly gate | | 0.02% | 0.02% |
-| Noise suppression | RNNoise 0.2 full model | 1.89% | 3.59% |
-| Everything the web build has: fast VAD, anomaly gate, RNNoise, Opus | | 2.24% | 3.90% |
+| Fast voice detection | libfvad | 0.01% | 0.02% |
+| Anomaly gate | | 0.01% | 0.02% |
+| Noise suppression | RNNoise 0.2 full model | 0.97% | 2.56% |
+| Fast VAD, anomaly gate, RNNoise and Opus | | 1.25% | 2.73% |
 
-Measured on Flutter 3.47.6 with every package at its latest version; the earlier
-run on 3.47.2 differed by at most a few hundredths of a percent, which is the
-run-to-run noise of the harness.
+The neural tier's model has changed twice. On this fixture, which repeats one
+utterance four times between music and an animal, the engine opens:
 
-The upgrade from Silero v5 to v6 left the cost unchanged and made the neural
-tier fire less often by mistake. On this fixture, which repeats one utterance
-four times between music and an animal, it now opens 12 speech segments where v5
-opened 27 and ships 1,124 packets where it shipped 1,731, and it still detects
-all four utterances. Fewer false triggers means less audio leaving the device.
+| Silero model | Speech segments | Packets sent |
+|---|---|---|
+| v5 | 27 | 1,731 |
+| v6.2, in 0.2.3 | 12 | 1,124 |
+| v6.3, since 0.4.0 | 16 | 1,257 |
+
+The four segments v6.3 adds over v6.2 are false: it takes the music clip for
+speech once each time it plays. Over the much larger set in
+[`bench/accuracy`](https://github.com/Crdzbird/MockingBird/tree/main/bench/accuracy)
+it is the better model, calling 28.6% of loud noise speech where v6.2 called
+33.7%, so it is the one that ships. If your app hears a lot of music, try both.
 
 Notes on the numbers:
 
+- mockingbird works on a thread of its own, which macOS seems to run on an
+  efficiency core when the app is not capturing. The engine's benchmark takes
+  about twice the CPU time when it is held to one. Otherwise neural voice detection costs
+  0.33% there. sherpa_onnx ran on the app's main thread.
 - The mockingbird rows include the whole pipeline around the detector:
   segmentation with pre-roll, packetisation, the event queue and the Dart poll
   loop. The sherpa_onnx VAD row is the bare detector with no capture or packet
@@ -557,24 +581,22 @@ F1 point of vad_plus.
 | YAMNet with float weights | 69.3% | 88.5% |
 | sherpa_onnx, CED tiny | 82.9% | 95.9% |
 
-Release bundle size on macOS, measured as the whole `.app` with the package's
-default assets, against an empty Flutter app built the same way:
+Release bundle size on macOS for arm64, measured as the whole `.app` with the
+package's default assets, against an empty Flutter app built the same way:
 
-| Package | Bundle | Added over the empty app |
-|---|---|---|
-| empty Flutter app | 32.6 MB | |
-| mockingbird | 115.5 MB | 82.9 MB |
-| vad_plus | 89.4 MB | 56.8 MB |
-| vad | 93.2 MB | 60.6 MB |
-| sherpa_onnx | 88.3 MB | 55.7 MB |
-| flutter_nnnoiseless | 46.3 MB | 13.7 MB |
+| Package | Added over the empty app |
+|---|---|
+| flutter_nnnoiseless | 7.3 MB |
+| mockingbird | 22.1 MB |
+| vad | 32.6 MB |
+| vad_plus | 36.0 MB |
+| sherpa_onnx | 61.0 MB |
 
-The mockingbird bundle measured here carried the Silero and YAMNet models as
-assets (7 MB: Silero 2.3 MB and YAMNet with int8 weights 5.0 MB) and a
-universal binary. Since then YAMNet downloads on first use instead, and the
-keyword front end (1.6 MB) is bundled, so the assets come to 3.9 MB. sherpa_onnx loads its models from disk, so its model
-files (22 MB for CED tiny) are not in that figure, and `vad` downloads its model
-at first run.
+sherpa_onnx loads its models from disk, so its model files (22 MB for CED tiny)
+are not in that figure. `vad` downloads its model at first run, and mockingbird
+its YAMNet model. vad and vad_plus were linked with the ONNX Runtime versions
+they ask for, from Microsoft's GitHub releases, because the download hosts their
+packages point at did not work in December 2026.
 
 ## Keeping it cheap on phones
 
@@ -599,7 +621,8 @@ single-threaded in the page and fed by an AudioWorklet. Every API above works,
 the neural tier, YAMNet and keywords included, through a minimal ONNX Runtime
 linked into the module. `MockingbirdModels` puts the models in the module's
 memory, and keeps downloaded ones in the browser's cache. The player renders
-in the module and Web Audio plays it, scheduled 120 ms ahead. See
+in the module and Web Audio plays it, scheduled 40 to
+250 ms ahead depending on how punctual the page's timers are. See
 [mockingbird_web](https://pub.dev/packages/mockingbird_web) for the details and
 for hosting the files on a CDN.
 

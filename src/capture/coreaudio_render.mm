@@ -1,5 +1,6 @@
 // Core Audio input render callback. Runs on the OS audio thread, so it must
-// not allocate after the first call or log.
+// not log, and allocates only for a slice longer than the 4096 frames init
+// made room for.
 #include "capture/coreaudio_backend.hpp"
 
 #if defined(__APPLE__)

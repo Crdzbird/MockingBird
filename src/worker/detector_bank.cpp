@@ -61,20 +61,4 @@ DetectionPair DetectorBank::detect(const int16_t* frame, uint32_t n, const Tunab
     return d;
 }
 
-void DetectorBank::classify(mockingbird_engine* e, const int16_t* frame, uint32_t n, bool quiet,
-                            const Tunables& t, uint64_t segment_id, uint64_t now_ts) {
-    if (!classifier_ || !t.sound_class_enabled) return;
-    FeedHints hints;
-    hints.quiet              = quiet;
-    hints.cadence_multiplier = t.degrade.cadence_multiplier();
-    hints.inhibit            = t.degrade.inhibit();
-    const ClassificationResult r = classifier_->feed(frame, n, hints);
-    if (r.ran)     e->counters.sound_class_inferences.fetch_add(1, std::memory_order_relaxed);
-    if (r.skipped) e->counters.sound_class_inferences_skipped.fetch_add(1, std::memory_order_relaxed);
-    if (r.ready && r.confidence >= t.classifier_threshold && r.class_id >= 0) {
-        emit_event(e, make_event(MOCKINGBIRD_EVT_SOUND_CLASS, segment_id, now_ts,
-                                 static_cast<uint32_t>(r.class_id), r.confidence));
-    }
-}
-
 }

@@ -148,7 +148,7 @@ void run(const Case& k, const std::vector<int16_t>& audio) {
 }
 
 int main(int argc, char** argv) {
-    setvbuf(stdout, nullptr, _IOLBF, 0);
+    setvbuf(stdout, nullptr, _IONBF, 0);
     const uint32_t seconds = argc > 1 ? static_cast<uint32_t>(std::atoi(argv[1])) : 30;
     const char*       fx_env = std::getenv("MOCKINGBIRD_BENCH_FIXTURES");
     const std::string fx     = fx_env != nullptr ? fx_env : MOCKINGBIRD_BENCH_FIXTURE_DIR;

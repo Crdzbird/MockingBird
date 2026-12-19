@@ -9,7 +9,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final paths = BenchPaths.fromEnvironment();
   final fixture = Fixture.standard(paths);
-  final runner = BenchRunner('flutter_nnnoiseless', paths);
+  final runner = BenchRunner('flutter_nnnoiseless');
   try {
     await const RustLibrary().load();
     await runner.run(

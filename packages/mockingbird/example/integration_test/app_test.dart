@@ -6,6 +6,7 @@ import 'src/engine_tests.dart';
 import 'src/keyword_tests.dart';
 import 'src/lifecycle_timing_tests.dart';
 import 'src/model_tests.dart';
+import 'src/pause_resume_tests.dart';
 import 'src/player_tests.dart';
 import 'src/speaker_tests.dart';
 
@@ -19,4 +20,5 @@ void main() {
   captureTests();
   playerTests();
   lifecycleTimingTests();
+  pauseResumeTests();
 }

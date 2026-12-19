@@ -2,8 +2,6 @@ PODS:
   - FlutterMacOS (1.0.0)
   - onnxruntime-c (1.22.0)
   - onnxruntime-objc (1.22.0):
-    - onnxruntime-objc/Core (= 1.22.0)
-  - onnxruntime-objc/Core (1.22.0):
     - onnxruntime-c (= 1.22.0)
   - vad (0.0.6):
     - FlutterMacOS
@@ -11,25 +9,26 @@ PODS:
 
 DEPENDENCIES:
   - FlutterMacOS (from `Flutter/ephemeral`)
+  - onnxruntime-c (from `../../runtime/onnxruntime-c.podspec`)
+  - onnxruntime-objc (from `../../runtime/onnxruntime-objc.podspec`)
   - vad (from `Flutter/ephemeral/.symlinks/plugins/vad/macos`)
-
-SPEC REPOS:
-  trunk:
-    - onnxruntime-c
-    - onnxruntime-objc
 
 EXTERNAL SOURCES:
   FlutterMacOS:
     :path: Flutter/ephemeral
+  onnxruntime-c:
+    :podspec: "../../runtime/onnxruntime-c.podspec"
+  onnxruntime-objc:
+    :podspec: "../../runtime/onnxruntime-objc.podspec"
   vad:
     :path: Flutter/ephemeral/.symlinks/plugins/vad/macos
 
 SPEC CHECKSUMS:
   FlutterMacOS: c232990155153907050900a2e175c7773903ba4e
-  onnxruntime-c: 7f778680e96145956c0a31945f260321eed2611a
-  onnxruntime-objc: 83d28b87525bd971259a66e153ea32b5d023de19
+  onnxruntime-c: 3786b21a712288cf68f82cd0adb80f156c299e01
+  onnxruntime-objc: 4fbef3a0144afcc8b368fe01ca0f9cac1bd9ac24
   vad: 3bc08cf385e905e5b5d849b375d9328805bc9d47
 
-PODFILE CHECKSUM: d16f5e5d196d1ca9863d7a71d5885cad7ffa7d2d
+PODFILE CHECKSUM: 4005cbe7159e184e69616833be10ca22d8914543
 
 COCOAPODS: 1.16.2

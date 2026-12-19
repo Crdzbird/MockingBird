@@ -29,15 +29,13 @@ auto post_to(mockingbird_post_cb post, int64_t port) {
 }
 
 template <typename Report>
-mockingbird_status_t queue_engine(mockingbird_engine_t* e, mockingbird_engine_op_t op, Report report) {
-    const int kind = mockingbird::enum_as_int(op);
+mockingbird_status_t queue_engine(mockingbird_engine_t* e, int kind, Report report) {
     if (e == nullptr || !mockingbird::is_engine_op(kind)) return MOCKINGBIRD_ERR_INVALID_ARG;
     return queue(e, static_cast<uint32_t>(kind), &mockingbird::run_engine_op, report);
 }
 
 template <typename Report>
-mockingbird_status_t queue_player(mockingbird_player_t* p, mockingbird_player_op_t op, Report report) {
-    const int kind = mockingbird::enum_as_int(op);
+mockingbird_status_t queue_player(mockingbird_player_t* p, int kind, Report report) {
     if (p == nullptr || !mockingbird::is_player_op(kind)) return MOCKINGBIRD_ERR_INVALID_ARG;
     return queue(p, static_cast<uint32_t>(kind), &mockingbird::run_player_op, report);
 }
@@ -47,23 +45,23 @@ mockingbird_status_t queue_player(mockingbird_player_t* p, mockingbird_player_op
 extern "C" {
 MOCKINGBIRD_API mockingbird_status_t mockingbird_submit(mockingbird_engine_t* e, mockingbird_engine_op_t op,
                                                         mockingbird_done_cb done, void* user) {
-    return queue_engine(e, op, call(done, user));
+    return queue_engine(e, mockingbird::enum_as_int(op), call(done, user));
 }
 
 MOCKINGBIRD_API mockingbird_status_t mockingbird_submit_port(mockingbird_engine_t* e, mockingbird_engine_op_t op,
                                                              mockingbird_post_cb post, int64_t port) {
-    return queue_engine(e, op, post_to(post, port));
+    return queue_engine(e, mockingbird::enum_as_int(op), post_to(post, port));
 }
 
 MOCKINGBIRD_API mockingbird_status_t mockingbird_player_submit(mockingbird_player_t* p, mockingbird_player_op_t op,
                                                                mockingbird_done_cb done, void* user) {
-    return queue_player(p, op, call(done, user));
+    return queue_player(p, mockingbird::enum_as_int(op), call(done, user));
 }
 
 MOCKINGBIRD_API mockingbird_status_t mockingbird_player_submit_port(mockingbird_player_t* p,
                                                                     mockingbird_player_op_t op,
                                                                     mockingbird_post_cb post, int64_t port) {
-    return queue_player(p, op, post_to(post, port));
+    return queue_player(p, mockingbird::enum_as_int(op), post_to(post, port));
 }
 
 }
