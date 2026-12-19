@@ -44,3 +44,20 @@ Future<void> push(
     }
   }
 }
+
+const _patience = Duration(seconds: 30);
+
+/// Waits until [met], so a slow device gets the time it needs; gives up after
+/// 30 s and leaves the failure to the test's own expectations.
+Future<void> until(bool Function() met) async {
+  final clock = Stopwatch()..start();
+  while (!met() && clock.elapsed < _patience) {
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
+/// The first stats that satisfy [met].
+Future<MockingbirdStats> statsWhen(
+  MockingbirdEngine engine,
+  bool Function(MockingbirdStats) met,
+) => engine.stats.firstWhere(met).timeout(_patience);

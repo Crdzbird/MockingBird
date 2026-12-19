@@ -20,14 +20,14 @@ void Worker::process_frame(uint64_t now_ts) {
     tap(scratch_.data());
 
     const DetectionPair d = bank_.detect(scratch_.data(), frame_samples_, tunables_);
-    bank_.classify(e_, scratch_.data(), frame_samples_, quiet, tunables_,
+    bank_.classify(e_, lane_, scratch_.data(), frame_samples_, quiet, tunables_,
                    segmenter_.open_segment_id(), now_ts);
     bank_.spot(e_, scratch_.data(), frame_samples_, quiet, d, segmenter_.open_segment_id(), now_ts);
     segmenter_.on_frame(scratch_.data(), now_ts, d, tunables_.hangover_frames);
-    speaker_.on_frame(e_, scratch_.data(), frame_samples_, segmenter_.speech_open(),
+    speaker_.on_frame(e_, lane_, scratch_.data(), frame_samples_, segmenter_.speech_open(),
                       segmenter_.open_segment_id(), now_ts);
 
-    health_.end_frame(e_, now_ts, tunables_);
+    health_.end_frame(e_, lane_, now_ts, tunables_);
 }
 
 }

@@ -36,21 +36,19 @@ void YamnetClassifier::linearize() {
     std::memcpy(contiguous_.data() + tail, buf_.data(), write_pos_ * sizeof(float));
 }
 
-ClassificationResult YamnetClassifier::feed(const int16_t* frame, uint32_t n,
-                                            const FeedHints& hints) {
-    ClassificationResult r;
-    if (session_ == nullptr || frame == nullptr || n == 0) return r;
+ClassifierStep YamnetClassifier::feed(const int16_t* frame, uint32_t n, const FeedHints& hints) {
+    ClassifierStep step;
+    if (session_ == nullptr || frame == nullptr || n == 0) return step;
     quiet_run_frames_ = hints.quiet ? quiet_run_frames_ + 1 : 0;
     append(frame, n);
-    if (!inference_due(hints)) return r;
-    if (hints.inhibit || window_all_quiet()) {
-        r.skipped = true;
-        return r;
+    if (!inference_due(hints)) return step;
+    if (hints.inhibit || hints.busy || window_all_quiet()) {
+        step.skipped = true;
+        return step;
     }
     linearize();
-    ClassificationResult fresh = run_inference(contiguous_.data());
-    fresh.ran = true;
-    return fresh;
+    step.due = true;
+    return step;
 }
 
 }

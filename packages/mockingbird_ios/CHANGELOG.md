@@ -1,3 +1,18 @@
+## 0.6.1
+
+- The worker sleeps on the platform's own semaphore instead of `std::atomic::wait`, which can lose a wakeup in libc++ (llvm.org/PR109290) and leave `stop` waiting forever.
+
+## 0.6.0
+
+- The resamplers around noise suppression are 3.5 times faster.
+
+## 0.5.0
+
+- With live capture, sound classification and speaker verification run on a thread of their own, so packets no longer wait behind them. The 99th percentile of a packet's delay with YAMNet on fell from 18 ms to about 1 ms on an M3 Max. `SPEAKER` events can now arrive shortly after `SEGMENT_END`; they still come from the worker and `stop` waits for them. Audio pushed by the host is processed as before, so offline output is unchanged.
+- The neural voice detector opens speech on one window when the model is at least 90% sure, 13 ms sooner on average with 0.4% more false starts in noise.
+- The capture worker runs at user-interactive quality of service and wakes only when a whole frame has arrived.
+- The capture mode sets the audio session's I/O buffer: one engine frame, 5 ms with `lowLatency`, 60 ms with `powerSaving`.
+
 ## 0.4.0
 
 - The reduced ONNX Runtime is 1.32.0, with Swift Package Manager and with CocoaPods.

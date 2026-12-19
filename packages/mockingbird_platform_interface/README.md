@@ -7,7 +7,7 @@ records that cross it, and a shared `dart:ffi` implementation for the platforms
 that link the engine natively.
 
 App code does not depend on this package. Depend on `mockingbird`, which pulls
-in the platform packages for Android, iOS, macOS and web.
+in the platform packages for Android, iOS, macOS, Linux, Windows and the web.
 
 ## The contract
 

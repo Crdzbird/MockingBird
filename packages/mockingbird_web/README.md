@@ -14,7 +14,7 @@ depending on `mockingbird` includes it automatically.
 - Microphone capture through Web Audio: `getUserMedia`, an `AudioContext` opened
   at the engine's sample rate, and an `AudioWorklet` that delivers 20 ms int16
   chunks, resampling if the browser would not open at that rate.
-- Two builds of the engine, about 9 MB each with their glue, and the capture
+- Two builds of the engine, about 5 MB each with their glue, and the capture
   worklet. `mockingbird_simd.js` and `mockingbird_simd.wasm` use WebAssembly
   SIMD and need Chrome 91, Firefox 89 or Safari 16.4 or later;
   `mockingbird.js` and `mockingbird.wasm` run everywhere else. The package
@@ -55,8 +55,9 @@ on `engine.events`.
 ## Playback
 
 `MockingbirdPlayer` works here too. The player renders inside the module and
-Web Audio plays it: every 20 ms the package schedules the next buffers 120 ms
-ahead of the audio clock. Browsers let a page make sound only after a user
+Web Audio plays it: every 20 ms the package schedules the next buffers ahead
+of the audio clock. The lead starts at 60 ms, grows to at most 250 ms when the
+page's timers run late and shrinks again while they keep up. Browsers let a page make sound only after a user
 gesture, so call `start` from one; started without one, the player waits
 silently until a later `resume` from a gesture.
 

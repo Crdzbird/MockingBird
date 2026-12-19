@@ -1,15 +1,22 @@
 name: mockingbird
 description: >-
-  Native audio capture with multilingual voice detection, an anomaly gate, YAMNet sound classification, RNNoise and Opus packets over dart:ffi, on Android, iOS, macOS and web.
-version: 0.4.0
+  Detect voice in any language and name sounds, on the device. Noise removal, wake words and Opus audio from a C++ engine, on mobile, desktop and web.
+version: 0.6.1
 repository: https://github.com/Crdzbird/MockingBird/tree/main/packages/mockingbird
 issue_tracker: https://github.com/Crdzbird/MockingBird/issues
+homepage: https://crdzbird.github.io/MockingBird/
+documentation: https://github.com/Crdzbird/MockingBird/blob/main/docs/flutter.md
+screenshots:
+  - description: The Mockingbird logo, a singing bird with a sound wave for a wing.
+    path: screenshots/logo.png
+  - description: The demo app hearing a human voice, with its presets and level meter.
+    path: screenshots/demo.png
 topics:
   - audio
   - voice-activity-detection
-  - vad
-  - ffi
   - speech
+  - noise-suppression
+  - microphone
 resolution: workspace
 
 environment:
@@ -42,13 +49,13 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  mockingbird_android: ^0.4.0
-  mockingbird_ios: ^0.4.0
-  mockingbird_linux: ^0.4.0
-  mockingbird_macos: ^0.4.0
-  mockingbird_platform_interface: ^0.4.0
-  mockingbird_web: ^0.4.0
-  mockingbird_windows: ^0.4.0
+  mockingbird_android: ^0.6.1
+  mockingbird_ios: ^0.6.1
+  mockingbird_linux: ^0.6.1
+  mockingbird_macos: ^0.6.1
+  mockingbird_platform_interface: ^0.6.1
+  mockingbird_web: ^0.6.1
+  mockingbird_windows: ^0.6.1
   path_provider: ^2.1.6
 
 dev_dependencies:

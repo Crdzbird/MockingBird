@@ -1,5 +1,3 @@
-import 'dart:io';
-
 class BenchPaths {
   BenchPaths._(this.root);
 
@@ -21,7 +19,7 @@ class BenchPaths {
 
   String model(String name) => '$models/$name';
 
-  String get resultsDir => '$root/bench/flutter_compare/results';
+  String get silero => '$root/packages/mockingbird/assets/silero_vad.ort';
 
-  File resultFile(String library) => File('$resultsDir/$library.jsonl');
+  String get yamnet => '$root/models/yamnet_3s.ort';
 }

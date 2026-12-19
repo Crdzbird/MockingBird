@@ -11,7 +11,12 @@ dependencies:
     sdk: flutter
   harness:
     path: ../harness
-  vad_plus: ^0.3.1
+  vad_plus: ^0.4.0
 
+# vad_plus's Swift package depends on microsoft/onnxruntime-swift-package-manager,
+# which is gone from GitHub, so the app builds with CocoaPods.
 flutter:
   uses-material-design: false
+  config:
+    enable-macos-arm64-only: true
+    enable-swift-package-manager: false

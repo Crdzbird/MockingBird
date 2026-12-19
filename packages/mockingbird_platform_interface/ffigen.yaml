@@ -17,6 +17,18 @@ headers:
 compiler-opts:
   - '-I../../include'
 
+# Short calls that never block and never call back into Dart: a ring copy, a
+# queue pop or a few atomics. As leaf calls they skip the thread state switch.
+functions:
+  leaf:
+    include:
+      - 'mockingbird_push_pcm'
+      - 'mockingbird_read_pcm'
+      - 'mockingbird_poll_event'
+      - 'mockingbird_drain'
+      - 'mockingbird_release'
+      - 'mockingbird_get_stats'
+
 # Mockingbird targets clang only (iOS/macOS/Android with clang >= 17), where the
 # C enum underlying type is int by default. Acknowledging that explicitly
 # silences ffigen's portability warning. A target with a different enum ABI

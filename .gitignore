@@ -78,3 +78,6 @@ pubspec.lock
 # Python
 __pycache__/
 *.pyc
+
+# Older commits the benchmarks build
+bench/.history/

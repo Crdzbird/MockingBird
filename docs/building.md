@@ -53,7 +53,7 @@ The same build makes two benchmarks. Results are in
 - `bench_mockingbird [seconds]` pushes synthetic audio through the engine faster
   than real time and prints the CPU share per feature. The argument is the
   seconds of audio per configuration (default 30).
-- `bench_latency [seconds]` pushes speech at the pace of a microphone and prints
+- `bench_latency [seconds] [pushed]` delivers speech at the pace of a microphone and prints
   the p50, p95, p99 and maximum packet latency, and when the first
   `SPEECH_BEGIN` arrives (default 20).
 
@@ -181,11 +181,12 @@ browser builds give exactly the native detections: the same speech starts and
 the same sound classes in the same order.
 
 The web package's own tests run the module in Chrome with a synthetic
-microphone:
+microphone, and the capture worklet on its own in Node:
 
 ```bash
 cd packages/mockingbird_web
 CHROME_EXECUTABLE=../../scripts/chrome_fake_mic.sh flutter test --platform chrome
+node --test test/worklet
 ```
 
 The player works on the web through the same C code with the HOST_PCM backend,
@@ -206,7 +207,7 @@ The example app in `packages/mockingbird/example` is a live demo with presets
 slider that retunes the running engine, an RNNoise toggle, a level meter and the
 full stats card.
 
-Toolchain used for the current release: Flutter 3.47.6, Dart 3.11, Xcode 27,
+Toolchain used for the current release: Flutter 3.50.2, Dart 3.14, Xcode 27,
 Android NDK r30, compileSdk 37, minSdk 21. The example uses Gradle 9.9.4 and
 Android Gradle plugin 9.4.1, with the built-in Kotlin that version 9 of the
 plugin provides; the Android package is migrated to it too.
@@ -226,6 +227,12 @@ including the Silero and YAMNet loads through ONNX Runtime:
 ```bash
 flutter test integration_test -d <device-id>
 ```
+
+On an iOS simulator under heavy load, Flutter can miss the moment the app
+starts and then wait forever after "Xcode build done". If that happens, run the
+tests again, or use `python3 ../../../scripts/ios_integration_tests.py
+<simulator-udid>` from the example directory, as CI does: it notices and starts
+over.
 
 The first run on a fresh device or simulator downloads YAMNet and the speaker
 model, 13.5 MB together. That happens in one test with a ten-minute timeout, so

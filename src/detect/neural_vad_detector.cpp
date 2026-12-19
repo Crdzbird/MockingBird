@@ -46,7 +46,6 @@ mockingbird_status_t NeuralVadDetector::init(const mockingbird_config_t& cfg) {
     context_.assign(window_ / 8, 0.0f);
     input_.assign(context_.size() + window_, 0.0f);
     apply_thresholds(cfg);
-    onset_needed_  = 2;
     onset_count_   = 0;
     last_p_        = 0.0f;
     consumed_      = 0;

@@ -37,7 +37,7 @@ bool apply_category() {
 
 }
 
-mockingbird_status_t audio_session_acquire(SessionUse use, uint32_t preferred_rate_hz) {
+mockingbird_status_t audio_session_acquire(SessionUse use, SessionHint hint) {
     std::lock_guard lk(g_mu);
     ++held(use);
     AVAudioSession* session = [AVAudioSession sharedInstance];
@@ -45,8 +45,11 @@ mockingbird_status_t audio_session_acquire(SessionUse use, uint32_t preferred_ra
         --held(use);
         return MOCKINGBIRD_ERR_BACKEND;
     }
-    if (preferred_rate_hz != 0) {
-        [session setPreferredSampleRate:static_cast<double>(preferred_rate_hz) error:nil];
+    if (hint.rate_hz != 0) {
+        [session setPreferredSampleRate:static_cast<double>(hint.rate_hz) error:nil];
+    }
+    if (hint.buffer_ms != 0) {
+        [session setPreferredIOBufferDuration:static_cast<NSTimeInterval>(hint.buffer_ms) / 1000.0 error:nil];
     }
     if (![session setActive:YES error:nil]) {
         --held(use);
@@ -74,7 +77,7 @@ void audio_session_release(SessionUse use) {
 #else
 
 namespace mockingbird {
-mockingbird_status_t audio_session_acquire(SessionUse, uint32_t) { return MOCKINGBIRD_OK; }
+mockingbird_status_t audio_session_acquire(SessionUse, SessionHint) { return MOCKINGBIRD_OK; }
 void audio_session_release(SessionUse) {}
 }
 

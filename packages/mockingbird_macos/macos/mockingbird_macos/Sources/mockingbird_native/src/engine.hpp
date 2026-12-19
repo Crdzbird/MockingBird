@@ -7,7 +7,7 @@
 #include "detect/keyword_set.hpp"
 #include "detect/speaker_state.hpp"
 #include "encode/encoder.hpp"
-#include "lifecycle_thread.hpp"
+#include "serial_thread.hpp"
 #include "packet_pool.hpp"
 #include "spsc_ring.hpp"
 #include "state/capture_clock.hpp"
@@ -49,7 +49,7 @@ struct mockingbird_engine {
     std::atomic<bool> stop_requested{false};
     std::atomic<bool> worker_fatal{false};
     std::mutex        lifecycle_mu;
-    mockingbird::LifecycleThread lifecycle;
+    mockingbird::SerialThread lifecycle;
 
     mockingbird::LiveTuning     tuning;
     mockingbird::WorkerWake     worker_wake;

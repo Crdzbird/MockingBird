@@ -36,12 +36,9 @@ mockingbird_status_t OboeOutput::init(const OutputFormat& fmt, RenderCallback cb
 
 mockingbird_status_t OboeOutput::start() {
     std::lock_guard lk(impl_->mu);
-    if (!impl_->stream) return MOCKINGBIRD_ERR_INVALID_STATE;
+    if (impl_->cb == nullptr) return MOCKINGBIRD_ERR_INVALID_STATE;
     if (impl_->running) return MOCKINGBIRD_ERR_ALREADY_RUNNING;
-    if (impl_->stream->getState() == oboe::StreamState::Closed && impl_->open() != oboe::Result::OK) {
-        return MOCKINGBIRD_ERR_BACKEND;
-    }
-    if (impl_->stream->requestStart() != oboe::Result::OK) return MOCKINGBIRD_ERR_BACKEND;
+    if (impl_->begin() != oboe::Result::OK) return MOCKINGBIRD_ERR_BACKEND;
     impl_->running = true;
     return MOCKINGBIRD_OK;
 }

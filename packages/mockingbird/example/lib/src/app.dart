@@ -11,9 +11,12 @@ final class MockingbirdDemoApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Mockingbird Demo',
     theme: ThemeData(
-      colorSchemeSeed: Colors.indigo,
-      useMaterial3: true,
-      brightness: Brightness.dark,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF16262E),
+        brightness: Brightness.dark,
+        primary: const Color(0xFFF4A62A),
+        onPrimary: const Color(0xFF16262E),
+      ),
     ),
     home: const DemoPage(),
   );
