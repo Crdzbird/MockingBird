@@ -1,114 +1,94 @@
-# Mockingbird
+<p align="center">
+  <img src="brand/banner.png" alt="Mockingbird: on-device audio detection for Flutter, Go, Python and C" width="100%">
+</p>
 
-Mockingbird is a native audio engine with a plain C ABI. It captures microphone
-audio, optionally denoises it, detects human voice in any language and
-non-speech acoustic events, classifies what it hears, and streams only the
-relevant audio out as encoded packets. The same engine is used from
-Dart/Flutter, Go and Python through the bindings in this repository, and from
-any other language that can call C.
+[![pub package](https://img.shields.io/pub/v/mockingbird.svg)](https://pub.dev/packages/mockingbird)
+[![CI](https://github.com/Crdzbird/MockingBird/actions/workflows/ci.yml/badge.svg)](https://github.com/Crdzbird/MockingBird/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-It runs live on Android, iOS, macOS, Linux, Windows and, as WebAssembly, in the
-browser. The core is fuzzed, stress-tested and fault-injected, and it runs clean
-under AddressSanitizer, UndefinedBehaviorSanitizer and ThreadSanitizer.
+Mockingbird listens to audio and tells your app what it hears: when someone
+starts and stops talking, in any language, and which sounds are around, from
+music to a barking dog. It hands you only the audio that matters, cleaned up and
+compressed if you like, and nothing while it is quiet.
 
-- Source: https://github.com/Crdzbird/MockingBird
-- Live demo in the browser: https://crdzbird.github.io/MockingBird/
-- Flutter package: https://pub.dev/packages/mockingbird
-- Issues: https://github.com/Crdzbird/MockingBird/issues
+Everything runs on the device. No audio is sent anywhere, and there is no account
+or API key.
 
-## Documentation
+**[Try it in your browser](https://crdzbird.github.io/MockingBird/)**, or pick your
+language:
 
-| Page | What is in it |
-|---|---|
-| [docs/architecture.md](docs/architecture.md) | threads and queues, playback, the C ABI rules, wake signals, queued lifecycle calls, capture mode |
-| [docs/building.md](docs/building.md) | prerequisites, options, tests, benchmarks, sanitizers, the web build, the Flutter demo |
-| [docs/models.md](docs/models.md) | the models and how they are found, keywords, speaker verification, ONNX Runtime and its telemetry |
-| [docs/platforms.md](docs/platforms.md) | Android, iOS, macOS, Linux and Windows integration notes |
-| [docs/performance.md](docs/performance.md) | CPU cost, latency, accuracy, and what was measured and not adopted |
-| [docs/contributing.md](docs/contributing.md) | code rules, checks before a push, native copies, releases |
-| [docs/improvement-plan.md](docs/improvement-plan.md) | the plan for the versions after 0.2.3 |
-| [Flutter](packages/mockingbird/README.md), [Go](bindings/go/README.md), [Python](bindings/python/README.md) | API notes for each binding |
-| [mockingbird.h](include/mockingbird/mockingbird.h) | the C API, documented call by call |
+| You write | Start here | Runs on |
+|---|---|---|
+| Flutter | [packages/mockingbird](packages/mockingbird/README.md) | Android, iOS, macOS, Windows, Linux, web |
+| Go | [bindings/go](bindings/go/README.md) | macOS, Linux |
+| Python | [bindings/python](bindings/python/README.md) | macOS, Linux |
+| C, or anything that calls C | [mockingbird.h](include/mockingbird/mockingbird.h) | every platform above |
 
 ## What it does
 
-| Stage | Component | Notes |
-|---|---|---|
-| Capture | Oboe (Android), Core Audio (Apple), miniaudio (Linux, Windows) | int16 mono at 8, 16, 32 or 48 kHz |
-| Preprocess (optional) | RNNoise 0.2, full model | recurrent noise suppression, bridged to its native 48 kHz |
-| Voice detection | libfvad (fast) or Silero v6 through ONNX Runtime (neural) | language-agnostic |
-| Anomaly gate | RMS, spectral flux and centroid z-scores (PFFFT) | adaptive rolling background |
-| Sound classification | YAMNet through ONNX Runtime | all 521 AudioSet classes |
-| Keyword spotting (optional) | openWakeWord's front end through ONNX Runtime | your own openWakeWord keyword models |
-| Speaker verification (optional) | CAM++ speaker embeddings through ONNX Runtime | is each utterance the enrolled person |
-| Encode | libopus, raw or in Ogg, or PCM | per segment |
-| Decode (optional) | libopus decoder with packet loss concealment | any Opus packet, 8 to 48 kHz, mono or stereo |
-| Play (optional) | jitter buffer on Core Audio, Oboe, miniaudio, or Web Audio | Opus or PCM packets ordered by timestamp |
+| | |
+|---|---|
+| **Finds speech** | in any language, with a very cheap detector or a neural one that holds up better in noise |
+| **Names sounds** | speech, music, animals, alarms and more, 521 kinds in all |
+| **Notices the unusual** | a bang or a sudden change, even if it cannot name it |
+| **Removes noise** | before detecting, if you ask for it |
+| **Hears keywords** | a wake word or a command, from a model you train |
+| **Recognizes a speaker** | tells you whether it was the person you enrolled |
+| **Delivers audio** | only while something is happening, as Opus or plain PCM, starting slightly before the sound |
+| **Plays audio** | from itself or from the network, smoothing over late and missing packets |
 
-A segment opens when the voice detector or the anomaly gate triggers. Packets
-flow only while a segment is open, so the host receives speech and events, not
-the silence in between.
+It works from the microphone or from audio you give it, such as a file or a call.
+It does not turn speech into text: it finds the speech, and you pass it to the
+recognizer of your choice.
 
-- One sensitivity dial in `0..1` sets every detector's thresholds; each can also
-  be set on its own. `mockingbird_update_config` retunes a running engine with
-  no teardown, no model reload and no loss of detector state.
-- Input level per frame in dBFS, and an optional ungated PCM stream for
-  waveforms or full archives alongside the gated packets.
-- A silence gate that skips the expensive stages on quiet input, opt-in adaptive
-  degradation under load, and worker health counters in the stats.
-- Deterministic output. Timestamps depend only on frame position, never on
-  wall-clock time, and a conformance harness checks that the Go, Dart and Python
-  bindings produce byte-identical output.
-- Live or offline: capture from the microphone, or push your own PCM to run
-  files, network audio or test vectors through the same pipeline.
-- Whole utterances. Each segment ends on a packet flagged LAST, a length cap
-  splits long ones, and with Ogg Opus a segment's packets form a playable
-  `.opus` file. The Flutter package also hands over each finished segment as a
-  WAV or Ogg Opus file.
-- Platform echo cancellation, gain control and noise suppression on request,
-  input device listing and selection, and capture that survives interruptions
-  and headset or default-device changes, with an event for each.
-- Playback of packets from this engine or from a sender across a network.
-- Nothing leaves the device. The engine writes nothing to disk, logs no audio,
-  and switches off ONNX Runtime's telemetry.
+## How it works
+
+```mermaid
+flowchart LR
+    A["Microphone<br/>or your audio"] --> B["Remove noise<br/>(optional)"]
+    B --> C{"Speech or an<br/>unusual sound?"}
+    C -- no --> D["Nothing is sent"]
+    C -- yes --> E["Events and<br/>audio packets"]
+    B --> F["Name the sound<br/>(optional)"] --> E
+```
+
+A C++ engine does the work on a thread of its own. Your app gets two streams:
+**events** ("speech began", "this is music") and **packets** of audio. Packets
+belong to a **segment**, the stretch of audio from when something was detected
+until it stopped.
+
+The result depends only on the audio: the same input gives the same output from
+every language, byte for byte, and a test checks that. The engine writes nothing
+to disk and logs no audio.
 
 ## Quick start
 
 ### Flutter
 
-Apps need nothing from this repository: `flutter pub add mockingbird`. The
-version on pub.dev is older than these sources; see
-[what is published](docs/contributing.md#the-flutter-packages-and-pubdev).
-The package is a federated plugin. Dart reaches the C ABI through `dart:ffi` with
-no platform channels on the hot path, and events, packets and stats arrive as
-streams.
+```bash
+flutter pub add mockingbird
+```
 
 ```dart
 import 'package:mockingbird/mockingbird.dart';
 
 await Mockingbird.initialize();
-final engine = MockingbirdEngine.create(
-  MockingbirdConfig.sensitive(
-    0.6,
-    neuralVadModelPath: await MockingbirdModels.neuralVadPath(),
-    soundClassModelPath: await MockingbirdModels.soundClassPath(),
-    denoise: true,
-    performance: const MockingbirdPerformanceConfig.mobile(),
-  ),
-)..start();
-engine.events.listen((event) => switch (event) {
-      MockingbirdSpeechBeginEvent() => print('voice'),
-      MockingbirdSoundClassEvent(:final category, :final confidence) =>
-        print('$category ${(confidence * 100).round()}%'),
-      _ => null,
-    });
+final engine = MockingbirdEngine.create(const MockingbirdConfig())..start();
+
+engine.events.listen((event) {
+  if (event is MockingbirdSpeechBeginEvent) print('someone is talking');
+});
 ```
 
-### C, Go and Python
+You also need the microphone permission. The
+[package README](packages/mockingbird/README.md) covers that and the common tasks,
+and the [Flutter guide](docs/flutter.md) covers everything. pub.dev still has
+version 0.1.0; this page describes the next release.
 
-These need the native library. Build it once from the root, with the
-[prerequisites](docs/building.md#prerequisites) installed. The Go and Python
-bindings look for it in `build/`, so keep that directory name.
+### Build the library for Go, Python and C
+
+Install the [prerequisites](docs/building.md#prerequisites), then build once. The
+Go and Python bindings look for the library in `build/`, so keep that name.
 
 ```bash
 git clone https://github.com/Crdzbird/MockingBird.git
@@ -117,8 +97,38 @@ cmake -S . -B build -DMOCKINGBIRD_ENABLE_NEURAL_VAD=ON
 cmake --build build -j
 ```
 
-C, with [wake signals, queued calls and playback](docs/architecture.md) described
-separately:
+### Python
+
+CPython 3.10 or newer, with nothing else to build:
+
+```python
+import mockingbird
+
+with mockingbird.Engine(mockingbird.Config()) as engine:
+    engine.start()
+    for event in engine.events(timeout=10):
+        match event:
+            case mockingbird.Event(type=mockingbird.EventType.SPEECH_BEGIN):
+                print("voice, any language")
+```
+
+### Go
+
+The models are in `tests/fixtures/`:
+
+```go
+e, err := mockingbird.New(mockingbird.Sensitive(0.6,
+    mockingbird.WithNeuralVADModel("silero_vad.onnx"),
+    mockingbird.WithSoundClassModel("yamnet_3s.onnx"),
+    mockingbird.WithPerformance(mockingbird.MobilePerformance())))
+if err != nil { /* handle */ }
+if err := e.Start(); err != nil { /* handle */ }
+for ev := range e.Events() {
+    if ev.Type == mockingbird.EventSpeechBegin { /* voice, any language */ }
+}
+```
+
+### C
 
 ```c
 #include <mockingbird/mockingbird.h>
@@ -143,37 +153,26 @@ mockingbird_stop(e);
 mockingbird_destroy(e);
 ```
 
-Go, module `github.com/Crdzbird/MockingBird/bindings/go`, with the two models from
-`tests/fixtures/`:
+## Documentation
 
-```go
-e, err := mockingbird.New(mockingbird.Sensitive(0.6,
-    mockingbird.WithNeuralVADModel("silero_vad.onnx"),
-    mockingbird.WithSoundClassModel("yamnet_3s.onnx"),
-    mockingbird.WithPerformance(mockingbird.MobilePerformance())))
-if err != nil { /* handle */ }
-if err := e.Start(); err != nil { /* handle */ }
-for ev := range e.Events() {
-    if ev.Type == mockingbird.EventSpeechBegin { /* voice, any language */ }
-}
-```
+| I want to | Read |
+|---|---|
+| use it in a Flutter app | [Flutter guide](docs/flutter.md) |
+| know what it costs and how accurate it is | [performance](docs/performance.md) |
+| choose between this and another package | [comparison](docs/comparison.md) |
+| set it up on a platform | [platforms](docs/platforms.md) |
+| add keywords or know a speaker | [models](docs/models.md) |
+| understand how it is built | [architecture](docs/architecture.md) |
+| build and test it | [building](docs/building.md) |
+| change it or release it | [contributing](docs/contributing.md) |
 
-Python, pure ctypes with no build step, CPython 3.10 or newer:
-
-```python
-import mockingbird
-
-with mockingbird.Engine(mockingbird.Config()) as engine:
-    engine.start()
-    for event in engine.events(timeout=10):
-        match event:
-            case mockingbird.Event(type=mockingbird.EventType.SPEECH_BEGIN):
-                print("voice, any language")
-```
+Questions and problems go to the
+[issue tracker](https://github.com/Crdzbird/MockingBird/issues).
 
 ## Repository layout
 
 ```
+brand/                 logo, banner and social preview image
 include/mockingbird/   the C ABI, one header
 src/                   the engine; docs/architecture.md describes its folders
 cmake/                 the build rules, shared by every CMake build

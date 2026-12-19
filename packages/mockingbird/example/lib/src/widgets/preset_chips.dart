@@ -26,6 +26,7 @@ final class PresetChips extends StatelessWidget {
     children: [
       for (final (i, preset) in demoPresets.indexed)
         ChoiceChip(
+          showCheckmark: false,
           avatar: Icon(preset.icon, size: 18),
           label: Text(preset.label),
           selected: selected == i,

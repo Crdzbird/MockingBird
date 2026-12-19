@@ -186,7 +186,7 @@ Auris to 0.6.1, on an M3 Max:
 - In the Flutter app mockingbird uses less CPU for neural voice detection than
   vad and vad_plus, and more than sherpa_onnx's bare detector. It classifies
   sounds at a higher CPU cost than sherpa_onnx's CED tiny. The tables are in
-  [the package README](../packages/mockingbird/README.md#how-it-compares).
+  [comparison.md](comparison.md).
 - CPU cost on iOS and macOS did not improve over these phases.
 - The old Auris app hung once, its worker asleep with audio queued.
   `std::atomic::wait` can lose a wakeup in libc++, and the engine still parked on

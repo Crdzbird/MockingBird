@@ -12,6 +12,21 @@ Back to the [README](../README.md).
 - [The port variants](#the-port-variants)
 - [Capture mode](#capture-mode)
 
+## Components
+
+| Stage | Component | Notes |
+|---|---|---|
+| Capture | Oboe (Android), Core Audio (Apple), miniaudio (Linux, Windows) | int16 mono at 8, 16, 32 or 48 kHz |
+| Preprocess (optional) | RNNoise 0.2, full model | recurrent noise suppression, bridged to its native 48 kHz |
+| Voice detection | libfvad (fast) or Silero v6 through ONNX Runtime (neural) | language-agnostic |
+| Anomaly gate | RMS, spectral flux and centroid z-scores (PFFFT) | adaptive rolling background |
+| Sound classification | YAMNet through ONNX Runtime | all 521 AudioSet classes |
+| Keyword spotting (optional) | openWakeWord's front end through ONNX Runtime | your own openWakeWord keyword models |
+| Speaker verification (optional) | CAM++ speaker embeddings through ONNX Runtime | is each utterance the enrolled person |
+| Encode | libopus, raw or in Ogg, or PCM | per segment |
+| Decode (optional) | libopus decoder with packet loss concealment | any Opus packet, 8 to 48 kHz, mono or stereo |
+| Play (optional) | jitter buffer on Core Audio, Oboe, miniaudio, or Web Audio | Opus or PCM packets ordered by timestamp |
+
 ## How it works
 
 Three threads, a fourth for slow models, and two lock-free queues. Audio flows one way, and the two queues

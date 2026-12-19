@@ -124,7 +124,7 @@ A thread on an efficiency core needs about twice the CPU time of the tables here
 packages that cover parts of the same job (vad_plus, vad, sherpa_onnx,
 flutter_nnnoiseless), each in its own release-mode app on the same input, and
 the WebAssembly build under V8 on the same input. The results and how to read
-them are in [packages/mockingbird/README.md](../packages/mockingbird/README.md#how-it-compares).
+them are in [comparison.md](comparison.md).
 
 ## Accuracy
 
