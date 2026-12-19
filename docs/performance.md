@@ -36,6 +36,18 @@ its mel model runs, at 0.24%. On a Pixel 7 Pro one keyword costs 2.7% of a core.
 Expect roughly three times these figures on a recent iPhone and five to eight
 times on a mid-range Android phone.
 
+On the x86 machines GitHub runs our CI on, one run each:
+
+| | Linux, 0.5.0 | Linux, 0.6.0 | Windows, 0.5.0 | Windows, 0.6.0 |
+|---|---|---|---|---|
+| RNNoise | 1.37% | 0.66% | 4.84% | 1.23% |
+| neural VAD | 0.40% | 0.44% | 1.22% | 1.09% |
+| YAMNet, 1000 ms cadence | 1.15% | 1.46% | 2.36% | 2.45% |
+| everything on, with Opus | 3.13% | 2.98% | 8.03% | 4.81% |
+
+Those machines are shared and differ from run to run, so small differences mean
+nothing: only RNNoise changed between these versions.
+
 The cost of the reduced ONNX Runtime against Microsoft's build is in
 [models.md](models.md#the-reduced-onnx-runtime).
 
@@ -124,7 +136,7 @@ A thread on an efficiency core needs about twice the CPU time of the tables here
 packages that cover parts of the same job (vad_plus, vad, sherpa_onnx,
 flutter_nnnoiseless), each in its own release-mode app on the same input, and
 the WebAssembly build under V8 on the same input. The results and how to read
-them are in [packages/mockingbird/README.md](../packages/mockingbird/README.md#how-it-compares).
+them are in [comparison.md](comparison.md).
 
 ## Accuracy
 

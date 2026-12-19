@@ -164,3 +164,6 @@ workspace that needs the local sources, such as the comparison benchmark, adds
    `mockingbird_linux`, `mockingbird_windows` and `mockingbird_web`; then
    `mockingbird`. Each one must be visible on pub.dev before the packages that
    depend on it are uploaded.
+6. Tag the commit `vX.Y.Z`, create a GitHub release from the changelog, and update
+   the version named in the root README's Flutter section and in
+   [the section above](#the-flutter-packages-and-pubdev).

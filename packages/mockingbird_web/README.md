@@ -14,7 +14,7 @@ depending on `mockingbird` includes it automatically.
 - Microphone capture through Web Audio: `getUserMedia`, an `AudioContext` opened
   at the engine's sample rate, and an `AudioWorklet` that delivers 20 ms int16
   chunks, resampling if the browser would not open at that rate.
-- Two builds of the engine, about 9 MB each with their glue, and the capture
+- Two builds of the engine, about 5 MB each with their glue, and the capture
   worklet. `mockingbird_simd.js` and `mockingbird_simd.wasm` use WebAssembly
   SIMD and need Chrome 91, Firefox 89 or Safari 16.4 or later;
   `mockingbird.js` and `mockingbird.wasm` run everywhere else. The package

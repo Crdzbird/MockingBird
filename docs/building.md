@@ -228,6 +228,12 @@ including the Silero and YAMNet loads through ONNX Runtime:
 flutter test integration_test -d <device-id>
 ```
 
+On an iOS simulator under heavy load, Flutter can miss the moment the app
+starts and then wait forever after "Xcode build done". If that happens, run the
+tests again, or use `python3 ../../../scripts/ios_integration_tests.py
+<simulator-udid>` from the example directory, as CI does: it notices and starts
+over.
+
 The first run on a fresh device or simulator downloads YAMNet and the speaker
 model, 13.5 MB together. That happens in one test with a ten-minute timeout, so
 a slow network fails there and not in the model or speaker tests, which then
