@@ -1,3 +1,12 @@
+## 0.6.0
+
+- On Android, Linux and Windows noise suppression costs about a quarter of what it did: 0.64% of an M3 Max core instead of 2.25%, and everything on with Opus 2.9% instead of 4.5%. RNNoise now runs the int8 version of its weights there, as it already did on iOS and macOS, and the output is as good: the same SI-SDR to 0.01 dB on noisy LibriSpeech at 10, 5 and 0 dB.
+- The native library is about 4 MB smaller on Android, Linux and Windows, and each web module is 4 MB smaller, because the float copy of those weights is gone.
+- On x86 desktops and emulators RNNoise picks SSE4.1 or AVX2 kernels when the engine starts.
+- The resamplers around RNNoise are 3.5 times faster.
+- On the web, capture no longer drops its place between blocks when the browser opens the microphone at 44.1, 48 or 96 kHz instead of 16 kHz. Recordings made that way ran up to 3% long, with small jumps between blocks.
+- `pushPcm` and `readPcm` allocate nothing in native memory once warm.
+
 ## 0.5.0
 
 - With live capture, sound classification and speaker verification run on a thread of their own, so packets no longer wait behind them. The 99th percentile of a packet's delay with YAMNet on fell from 18 ms to about 1 ms on an M3 Max. `SPEAKER` events can now arrive shortly after `SEGMENT_END`; they still come from the worker and `stop` waits for them. Audio pushed by the host is processed as before, so offline output is unchanged.

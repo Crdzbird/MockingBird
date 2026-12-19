@@ -205,6 +205,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Capture worklet tests
+        run: node --test packages/mockingbird_web/test/worklet/*.mjs
       - name: Browser tests
         working-directory: packages/mockingbird_web
         run: |

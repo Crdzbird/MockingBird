@@ -289,7 +289,7 @@ class MockingbirdBindings {
           ffi.Pointer<mockingbird_engine_t>,
           ffi.Pointer<mockingbird_packet_t>,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_get_stats(
     ffi.Pointer<mockingbird_engine_t> engine,
@@ -315,7 +315,7 @@ class MockingbirdBindings {
           ffi.Pointer<mockingbird_engine_t>,
           ffi.Pointer<mockingbird_stats_t>,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_list_input_devices(
     mockingbird_backend backend,
@@ -688,7 +688,7 @@ class MockingbirdBindings {
           ffi.Pointer<mockingbird_engine_t>,
           ffi.Pointer<mockingbird_event_t>,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_push_pcm(
     ffi.Pointer<mockingbird_engine_t> engine,
@@ -720,7 +720,7 @@ class MockingbirdBindings {
           int,
           int,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_read_pcm(
     ffi.Pointer<mockingbird_engine_t> engine,
@@ -752,7 +752,7 @@ class MockingbirdBindings {
           int,
           ffi.Pointer<ffi.Uint32>,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_release(
     ffi.Pointer<mockingbird_engine_t> engine,
@@ -776,7 +776,7 @@ class MockingbirdBindings {
           ffi.Pointer<mockingbird_engine_t>,
           ffi.Pointer<mockingbird_packet_t>,
         )
-      >();
+      >(isLeaf: true);
 
   mockingbird_status mockingbird_set_event_callback(
     ffi.Pointer<mockingbird_engine_t> engine,
@@ -1202,7 +1202,7 @@ const int MOCKINGBIRD_PKT_FLAG_PREROLL = 1;
 
 const int MOCKINGBIRD_VERSION_MAJOR = 0;
 
-const int MOCKINGBIRD_VERSION_MINOR = 5;
+const int MOCKINGBIRD_VERSION_MINOR = 6;
 
 const int MOCKINGBIRD_VERSION_PATCH = 0;
 

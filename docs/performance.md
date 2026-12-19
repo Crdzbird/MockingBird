@@ -19,19 +19,18 @@ Back to the [README](../README.md).
 | Configuration | Share of one core |
 |---|---|
 | passthrough, fast VAD, anomaly gate | 0.01% |
-| Opus encode, complexity 5 | 0.36% |
-| neural VAD (Silero v6.3) | 0.35% |
-| RNNoise 0.2, full model, including the 16 to 48 kHz bridge | 2.52% |
+| Opus encode, complexity 5 | 0.35% |
+| neural VAD (Silero v6.3) | 0.33% |
+| RNNoise 0.2, full model, including the 16 to 48 kHz bridge | 0.64% |
 | YAMNet, 1000 ms cadence (default) | 1.69% |
-| everything on, with Opus | 4.92% |
-| everything on, quiet room at -75 dBFS | 0.44% |
+| one keyword | 1.84% |
+| four keywords | 1.90% |
+| everything on, with Opus, without keywords | 2.91% |
+| everything on, quiet room at -75 dBFS | 0.32% |
 
-Keyword spotting was measured later, in a session where the rows above read
-higher (RNNoise 3.14%, Silero 0.65%, YAMNet 2.31%). In that run one
-keyword cost 2.65% of a core and four keywords 2.67%: the shared embedding
-model is nearly all of it, and each extra keyword adds about 8 microseconds per
-80 ms step. In a quiet room only the mel model runs, at 0.34%. On a Pixel 7 Pro
-one keyword costs 2.7% of a core.
+Each row is the median of three runs of 0.6.0. The shared embedding model is
+nearly all of a keyword's cost, so more keywords add little. In a quiet room only
+its mel model runs, at 0.24%. On a Pixel 7 Pro one keyword costs 2.7% of a core.
 
 Expect roughly three times these figures on a recent iPhone and five to eight
 times on a mid-range Android phone.
@@ -132,5 +131,12 @@ With the same harness, so the numbers can be rechecked:
   `MOCKINGBIRD_BENCH_FIXTURES` to the fixtures copied to the device.
 - Opus NEON intrinsics against the portable path: 0.37% to 0.40% either way,
   within run-to-run noise, so the Apple builds keep `OPUS_DISABLE_INTRINSICS`.
-- The arm64 dot-product extension for RNNoise: no difference outside noise, so
-  there is no runtime dispatch.
+- The arm64 dot-product extension for RNNoise: on its own, the int8 network
+  costs about 0.1% of a core less with it. Builds for baseline arm64 emulate the
+  instruction and there is no run-time dispatch.
+- Building the Apple packages with `-O3` instead of Xcode's `-Os`: about 0.1% of
+  a core with RNNoise on and nothing without it.
+- Reusing ONNX Runtime's input tensors between inferences: creating them takes
+  0.27 of the 82 microseconds a Silero window takes.
+- Flushing denormals to zero in Silero: the same time on noise, dither and
+  digital silence.
