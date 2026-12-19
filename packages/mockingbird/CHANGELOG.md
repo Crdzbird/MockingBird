@@ -1,5 +1,6 @@
 ## 0.6.1
 
+- On Android a player that was paused and quickly resumed could stop working: `resume` failed with a backend error, and kept failing until the player was recreated. Android sometimes goes on reporting a stopped stream as running and refuses to start it, so the player now opens a new one.
 - `stop` and audio pushed by the host can no longer wait forever on a worker that missed its wakeup. The worker slept through libc++'s `std::atomic::wait`, which can lose one (llvm.org/PR109290); it now sleeps on the platform's own semaphore, at the same latency and CPU cost. An older build hung in a benchmark in just this way; it never happened again in 79 million tries, so the cause is likely rather than proven.
 - The comparison with other packages is measured again, with their current versions, and against 0.2.3 and the last commit named Auris.
 

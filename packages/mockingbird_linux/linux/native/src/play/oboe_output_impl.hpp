@@ -2,7 +2,9 @@
 // with Oboe's resampler, so the player's rate plays on any device rate. Its
 // buffer starts at two bursts and Oboe's tuner grows it when one underruns. A
 // stream that disconnects (headphones, Bluetooth, USB) is reopened on the new
-// route from Oboe's error callback, where Oboe allows it. Each stream holds
+// route from Oboe's error callback, where Oboe allows it. So is a stream that
+// refuses to start: after a quick stop Android can go on reporting it as
+// running, and refuses it from then on. Each stream holds
 // the callbacks by shared_ptr, so Oboe's error thread, which keeps its stream
 // alive, can never reach a freed Impl; `running` is cleared under the mutex
 // before teardown, so that thread never calls into a player being destroyed.
@@ -54,6 +56,15 @@ struct OboeOutput::Impl : public oboe::AudioStreamDataCallback,
         return opened;
     }
 
+    oboe::Result begin() {
+        if (stream && stream->getState() != oboe::StreamState::Closed) {
+            if (stream->requestStart() == oboe::Result::OK) return oboe::Result::OK;
+            stream->close();
+        }
+        const oboe::Result opened = open();
+        return opened == oboe::Result::OK ? stream->requestStart() : opened;
+    }
+
     oboe::DataCallbackResult onAudioReady(oboe::AudioStream*, void* audioData, int32_t numFrames) override {
         if (audioData != nullptr && numFrames > 0) {
             cb(user, static_cast<int16_t*>(audioData), static_cast<uint32_t>(numFrames));
@@ -65,8 +76,7 @@ struct OboeOutput::Impl : public oboe::AudioStreamDataCallback,
     void onErrorAfterClose(oboe::AudioStream*, oboe::Result error) override {
         std::lock_guard lk(mu);
         if (!running) return;
-        if (error == oboe::Result::ErrorDisconnected && open() == oboe::Result::OK &&
-            stream->requestStart() == oboe::Result::OK) {
+        if (error == oboe::Result::ErrorDisconnected && begin() == oboe::Result::OK) {
             tell(OutputNotice::RouteChanged);
             return;
         }

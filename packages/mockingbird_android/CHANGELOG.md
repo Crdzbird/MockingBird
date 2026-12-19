@@ -1,5 +1,6 @@
 ## 0.6.1
 
+- On Android a player that was paused and quickly resumed could stop working: `resume` failed with a backend error, and kept failing until the player was recreated. Android sometimes goes on reporting a stopped stream as running and refuses to start it, so the player now opens a new one.
 - The worker sleeps on the platform's own semaphore instead of `std::atomic::wait`, which can lose a wakeup in libc++ (llvm.org/PR109290) and leave `stop` waiting forever.
 
 ## 0.6.0
