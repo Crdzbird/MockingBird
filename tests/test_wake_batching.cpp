@@ -78,3 +78,18 @@ TEST_CASE("batching: live retune takes effect") {
     INFO("wakeups before retune=" << w0 << " after=" << w1);
     CHECK(w1 * 2u < w0);
 }
+
+TEST_CASE("batching: chunks smaller than a frame wake the worker once per frame") {
+    Engine eng; mockingbird_config_t c = cfg_with_batch(0);
+    REQUIRE(mockingbird_create(&c, &eng.e) == MOCKINGBIRD_OK);
+    REQUIRE(mockingbird_start(eng.e) == MOCKINGBIRD_OK);
+    std::vector<int16_t> quarter(kFrame / 4, 1000);
+    for (uint64_t i = 0; i < 80; ++i) {
+        REQUIRE(mockingbird_push_pcm(eng.e, quarter.data(), kFrame / 4, i * 5000) == MOCKINGBIRD_OK);
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    mockingbird_stats_t s{}; mockingbird_get_stats(eng.e, &s);
+    CHECK(s.worker_wakeups <= 21u);
+    CHECK(s.packets_emitted == 20u);
+}

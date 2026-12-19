@@ -5,6 +5,7 @@
 #include "frame_clock.hpp"
 #include "worker/detector_bank.hpp"
 #include "worker/segmenter.hpp"
+#include "worker/slow_lane.hpp"
 #include "worker/speaker_verifier.hpp"
 #include "worker/tunables.hpp"
 #include "worker/worker_health.hpp"
@@ -37,6 +38,7 @@ private:
     Segmenter            segmenter_;
     SpeakerVerifier      speaker_;
     WorkerHealth         health_;
+    SlowLane             lane_;
     uint64_t             last_seen_wake_ = 0;
 };
 

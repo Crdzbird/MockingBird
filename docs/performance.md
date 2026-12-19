@@ -43,18 +43,28 @@ The cost of the reduced ONNX Runtime against Microsoft's build is in
 
 `bench_latency` pushes speech at microphone pace. A packet's latency is the time
 from the push that completed its 20 ms frame to its arrival at the host, so 0
-means the engine added nothing. The baseline for 0.2.3 on an Apple M3 Max, in
-milliseconds:
+means the engine added nothing. On an Apple M3 Max, in milliseconds:
 
-| Configuration | p50 | p99 |
-|---|---|---|
-| fast VAD | 0.2 | 3.3 |
-| neural VAD | 0.3 | 3.5 |
-| neural VAD and YAMNet | 0.3 | 18 to 22 |
-| everything on | 0.8 | 19 |
+| Configuration | p50 | p99 | p99 before 0.5.0 |
+|---|---|---|---|
+| fast VAD | 0.2 | 0.3 | 0.3 |
+| neural VAD | 0.3 | 0.4 | 0.6 |
+| neural VAD and YAMNet | 0.3 | 0.6 | 18.4 |
+| everything on | 0.7 | 1.1 | 18.9 |
 
-YAMNet runs on the worker thread, so packets wait behind its inference. That is
-the tail in the last two rows.
+Both p99 columns come from the same quiet stretch of the same machine; on a busy
+one every row gains a few milliseconds. Before 0.5.0 packets waited behind
+YAMNet. Live capture now runs it, and speaker verification, on a thread of their
+own. Audio pushed with `mockingbird_push_pcm` still runs them inline, so its
+output depends on nothing but its input; `bench_latency 20 pushed` measures that.
+
+The time from the first sample of speech to `SPEECH_BEGIN` is the detector's
+decision, not a queue: about 70 ms for the fast tier and 130 ms for the neural
+tier on the benchmark's clip. The neural tier opens on two 32 ms windows of
+speech, or on the first one when the model is at least 90% sure. That saves 13 ms
+on average over 60 LibriSpeech utterances and adds 0.4% to the false starts in
+2.4 hours of ESC-50 noise. Opening on any single window would save 35 ms and add
+74%.
 
 ## Settings that matter
 
@@ -65,7 +75,7 @@ the anomaly gate stay live, which is why a quiet room costs so little in the
 table above.
 
 `enable_adaptive_degradation` lets the engine step YAMNet's cadence down by two,
-then four, then suspend it whenever the worker's busy share exceeds
+then four, then suspend it whenever the busier of the two threads exceeds
 `degrade_busy_ppm` or the capture ring drops frames, and step it back after
 about three calm seconds. It is off by default because it reacts to wall-clock
 timing, which would make faster-than-real-time offline runs non-deterministic.

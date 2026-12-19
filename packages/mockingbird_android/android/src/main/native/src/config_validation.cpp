@@ -2,6 +2,7 @@
 // caps an allocation the worker would otherwise make from untrusted input.
 #include "config_validation.hpp"
 
+#include <algorithm>
 #include <cmath>
 
 namespace mockingbird {
@@ -87,12 +88,10 @@ uint32_t samples_per_frame(const mockingbird_config_t& c) {
 }
 
 size_t batch_samples_for(const mockingbird_config_t& c, uint32_t batch_frames) {
-    if (batch_frames <= 1u) return 0;
-    const size_t frame  = static_cast<size_t>(c.sample_rate_hz / 1000u) * c.frame_ms;
-    size_t       wanted = static_cast<size_t>(batch_frames) * frame;
+    const size_t frame  = samples_per_frame(c);
+    const size_t wanted = std::max<size_t>(batch_frames, 1u) * frame;
     const size_t cap    = static_cast<size_t>(c.pcm_ring_frames) / 2u;
-    if (wanted > cap) wanted = cap;
-    return wanted < 2u * frame ? 0 : wanted;
+    return std::max(frame, std::min(wanted, cap));
 }
 
 }

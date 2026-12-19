@@ -2,6 +2,7 @@ import 'package:mockingbird_platform_interface/mockingbird_platform_interface.da
 import 'package:mockingbird_web/src/mockingbird_module.dart';
 import 'package:mockingbird_web/src/mockingbird_record_api.dart';
 import 'package:mockingbird_web/src/web_capture.dart';
+import 'package:mockingbird_web/src/web_wake.dart';
 
 /// A WebAssembly engine pointer plus its scratch records and capture.
 final class WebEngineHandle extends MockingbirdEngineHandle {
@@ -48,6 +49,9 @@ final class WebEngineHandle extends MockingbirdEngineHandle {
 
   /// Scratch stats record.
   final int stats;
+
+  /// The host's listener for events and packets.
+  final WebWake wake = WebWake();
 
   /// The running capture, if any; it knows what the browser applied.
   WebCapture? capture;

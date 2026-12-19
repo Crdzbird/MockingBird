@@ -78,6 +78,13 @@ jobs:
         run: cmake --build build --config Release -j 4
       - name: Test
         run: ${{ matrix.test }} --no-intro
+      - name: Benchmarks on x86, for information
+        run: |
+          dir="$(dirname "${{ matrix.test }}")"
+          { echo '```'
+            "$dir/bench_mockingbird" 10
+            "$dir/bench_latency" 10
+            echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
   # ---------------------------------------------------------------------------
   # The Flutter example on Linux and Windows: the plugin builds the engine from
@@ -154,7 +161,8 @@ jobs:
           arch: x86_64
           target: google_apis
           working-directory: packages/mockingbird/example
-          script: flutter test integration_test -d emulator-5554
+          ram-size: 4096M
+          script: flutter test integration_test -d emulator-5554 || { adb logcat -d -b crash,main,system '*:W' | tail -n 400; exit 1; }
 
   # ---------------------------------------------------------------------------
   # The Flutter example on an iOS simulator, through Swift Package Manager.
@@ -178,6 +186,7 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           echo "UDID=$udid" >> "$GITHUB_ENV"
       - name: Integration tests
+        timeout-minutes: 25
         run: flutter test integration_test -d "$UDID"
       - name: CocoaPods build
         run: |

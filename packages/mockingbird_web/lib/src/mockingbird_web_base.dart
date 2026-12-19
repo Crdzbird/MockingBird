@@ -45,7 +45,21 @@ abstract class MockingbirdWebBase extends MockingbirdPlatform {
     MockingbirdEngineHandle handle,
     Int16List samples,
     int captureTsUs,
-  ) => _engine.pushPcm(handle as WebEngineHandle, samples, captureTsUs);
+  ) {
+    final h = handle as WebEngineHandle;
+    final s = _engine.pushPcm(h, samples, captureTsUs);
+    h.wake.signal();
+    return s;
+  }
+
+  @override
+  bool setWakeListener(
+    MockingbirdEngineHandle handle,
+    void Function()? onWake,
+  ) {
+    (handle as WebEngineHandle).wake.listener = onWake;
+    return true;
+  }
 
   @override
   MockingbirdPcmResult readPcm(

@@ -8,12 +8,14 @@
 #include "preprocess/preprocessor.hpp"
 #include "worker/detection_pair.hpp"
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 
 struct mockingbird_engine;
 
 namespace mockingbird {
+class SlowLane;
 class Tunables;
 
 class DetectorBank {
@@ -24,7 +26,7 @@ public:
 
     DetectionPair detect(const int16_t* frame, uint32_t n, const Tunables& t);
 
-    void classify(mockingbird_engine* e, const int16_t* frame, uint32_t n, bool quiet,
+    void classify(mockingbird_engine* e, SlowLane& lane, const int16_t* frame, uint32_t n, bool quiet,
                   const Tunables& t, uint64_t segment_id, uint64_t now_ts);
 
     void spot(mockingbird_engine* e, const int16_t* frame, uint32_t n, bool quiet,
@@ -44,6 +46,7 @@ private:
     std::unique_ptr<Detector>        anomaly_;
     std::unique_ptr<SoundClassifier> classifier_;
     std::unique_ptr<KeywordSpotter>  spotter_;
+    std::atomic<bool>                classifying_{false};
     uint32_t                         voice_idle_frames_ = UINT32_MAX;
     uint32_t                         listen_frames_     = 0;
 };

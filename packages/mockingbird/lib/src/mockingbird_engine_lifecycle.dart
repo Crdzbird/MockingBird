@@ -2,11 +2,11 @@ part of 'mockingbird_engine.dart';
 
 /// Starting and stopping a [MockingbirdEngine].
 extension MockingbirdEngineLifecycle on MockingbirdEngine {
-  /// Starts capture. On native platforms the engine wakes Dart as soon as an
-  /// event or packet is queued, and [pollInterval] (250 ms by default) only
-  /// paces [stats]. On the web every [pollInterval] (50 ms by default)
-  /// drains the queues and reads the stats. Opening the microphone blocks
-  /// this isolate meanwhile; [startAsync] does not.
+  /// Starts capture. The engine wakes Dart as soon as an event or packet is
+  /// queued, and [pollInterval] (250 ms by default) only paces [stats]; on a
+  /// platform that cannot wake Dart it also drains the queues, every 50 ms by
+  /// default. Opening the microphone blocks this isolate meanwhile;
+  /// [startAsync] does not.
   void start({Duration? pollInterval}) {
     _ensureLive();
     if (isRunning) return;

@@ -166,12 +166,12 @@ subtype carries a typed payload: `MockingbirdSoundClassEvent.category`,
 `MockingbirdAnomalyEvent.reasons`, `MockingbirdDegradationEvent.level`.
 
 On Android, iOS, macOS, Linux and Windows the engine wakes Dart by posting to
-a `RawReceivePort` as soon as it queues an event or packet, and Dart
-drains both queues right away, so a detection reaches `engine.events` within a
+a `RawReceivePort` as soon as it queues an event or packet; on the web, where
+the engine runs on the main thread, each chunk of audio is followed by a wake.
+Dart drains both queues right away, so a detection reaches `engine.events` within a
 frame. The wake carries no data and repeats only after Dart has drained, so a
 burst of frames costs one wake. `pollInterval` on `start` then only paces
-`engine.stats`, every 250 ms by default. On the web, where the engine runs on
-the main thread, a timer drains the queues every 50 ms. Either way every object
+`engine.stats`, every 250 ms by default. Every object
 on the Dart side is a copy the engine no longer owns. A native error while
 draining surfaces as a `MockingbirdException` on `engine.events`. The engine
 posts messages and never calls Dart code, so an isolate that goes away
@@ -218,13 +218,13 @@ than asked for.
 **Capture mode.** `MockingbirdPerformanceConfig.capture` chooses how the
 platform runs the microphone:
 
-| Value | Android (Oboe) | Linux, Windows (miniaudio) |
-|---|---|---|
-| `normal` (default) | `PerformanceMode::None`, the regular input path with larger buffers | low-latency profile |
-| `lowLatency` | `PerformanceMode::LowLatency`, AAudio MMAP where available; the only mode before 0.2.3 | low-latency profile |
-| `powerSaving` | `PerformanceMode::PowerSaving` | conservative profile |
+| Value | Android (Oboe) | iOS, macOS (Core Audio) | Linux, Windows (miniaudio) |
+|---|---|---|---|
+| `normal` (default) | `PerformanceMode::None`, the regular input path with larger buffers | one engine frame on iOS, the device's own buffer on macOS | low-latency profile |
+| `lowLatency` | `PerformanceMode::LowLatency`, AAudio MMAP where available; the only mode before 0.2.3 | 5 ms buffers | low-latency profile |
+| `powerSaving` | `PerformanceMode::PowerSaving` | 60 ms buffers | conservative profile |
 
-iOS, macOS and the web ignore it. `normal` is the default because low-latency
+The web ignores it. `normal` is the default because low-latency
 input shares the audio DSP with the camera pipeline on phones such as the
 Pixel 7 Pro, where it stalled and delivered only about a quarter of the audio
 while the camera ran. It cannot change on a running engine: `updateConfig`
@@ -599,7 +599,8 @@ single-threaded in the page and fed by an AudioWorklet. Every API above works,
 the neural tier, YAMNet and keywords included, through a minimal ONNX Runtime
 linked into the module. `MockingbirdModels` puts the models in the module's
 memory, and keeps downloaded ones in the browser's cache. The player renders
-in the module and Web Audio plays it, scheduled 120 ms ahead. See
+in the module and Web Audio plays it, scheduled 40 to
+250 ms ahead depending on how punctual the page's timers are. See
 [mockingbird_web](https://pub.dev/packages/mockingbird_web) for the details and
 for hosting the files on a CDN.
 
