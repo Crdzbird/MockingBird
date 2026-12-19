@@ -132,7 +132,7 @@ mockingbird_config_t base() {
 }
 
 int main(int argc, char** argv) {
-    setvbuf(stdout, nullptr, _IOLBF, 0);
+    setvbuf(stdout, nullptr, _IONBF, 0);
     const size_t      seconds = argc > 1 ? static_cast<size_t>(std::atoi(argv[1])) : 20;
     g_pushed                  = argc > 2 && std::strcmp(argv[2], "pushed") == 0;
     if (!g_pushed) bench::LiveFeed::install();

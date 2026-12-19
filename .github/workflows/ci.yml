@@ -186,6 +186,7 @@ jobs:
           xcrun simctl bootstatus "$udid" -b
           echo "UDID=$udid" >> "$GITHUB_ENV"
       - name: Integration tests
+        timeout-minutes: 25
         run: flutter test integration_test -d "$UDID"
       - name: CocoaPods build
         run: |
