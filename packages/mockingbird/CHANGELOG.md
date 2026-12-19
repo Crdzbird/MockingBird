@@ -1,3 +1,7 @@
+## 1.0.1
+
+- On Android, apps that compile against SDK 36, the default in a new Flutter 3.50 app, build without changes. Versions 0.1.0 and 1.0.0 needed `compileSdk = 37` in the app.
+
 ## 1.0.0
 
 - The first stable version. From here on, a change that breaks the Dart API or the C ABI means 2.0.0. New event types can still arrive in minor versions, so give a `switch` over `MockingbirdEvent` a `_` case.

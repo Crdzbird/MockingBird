@@ -154,6 +154,10 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Build the release APK
         run: flutter build apk --release
+      - name: Build an untouched new app
+        run: |
+          "$GITHUB_WORKSPACE/scripts/build_new_app.sh" "$RUNNER_TEMP/new_app" \
+            apk --release --target-platform android-arm64
       - name: Integration tests
         uses: reactivecircus/android-emulator-runner@v2
         with:

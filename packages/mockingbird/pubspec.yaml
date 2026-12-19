@@ -1,7 +1,7 @@
 name: mockingbird
 description: >-
   Detect voice in any language and name sounds, on the device. Noise removal, wake words and Opus audio from a C++ engine, on mobile, desktop and web.
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/Crdzbird/MockingBird/tree/main/packages/mockingbird
 issue_tracker: https://github.com/Crdzbird/MockingBird/issues
 homepage: https://crdzbird.github.io/MockingBird/
@@ -49,13 +49,13 @@ flutter:
 dependencies:
   flutter:
     sdk: flutter
-  mockingbird_android: ^1.0.0
-  mockingbird_ios: ^1.0.0
-  mockingbird_linux: ^1.0.0
-  mockingbird_macos: ^1.0.0
-  mockingbird_platform_interface: ^1.0.0
-  mockingbird_web: ^1.0.0
-  mockingbird_windows: ^1.0.0
+  mockingbird_android: ^1.0.1
+  mockingbird_ios: ^1.0.1
+  mockingbird_linux: ^1.0.1
+  mockingbird_macos: ^1.0.1
+  mockingbird_platform_interface: ^1.0.1
+  mockingbird_web: ^1.0.1
+  mockingbird_windows: ^1.0.1
   path_provider: ^2.1.6
 
 dev_dependencies:

@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Version bump to match the other packages; nothing changes here.
+
 ## 1.0.0
 
 - The first stable version. The WebAssembly modules are rebuilt and behave as in 0.6.1.
