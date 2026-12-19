@@ -107,7 +107,7 @@ extern "C" {
 
 #define MOCKINGBIRD_VERSION_MAJOR 1
 #define MOCKINGBIRD_VERSION_MINOR 0
-#define MOCKINGBIRD_VERSION_PATCH 0
+#define MOCKINGBIRD_VERSION_PATCH 1
 
 /* ============================================================================
  * STATUS CODES

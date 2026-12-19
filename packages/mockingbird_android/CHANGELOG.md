@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Apps that compile against Android SDK 36, the default in a new Flutter 3.50 app, build again. The plugin compiled against SDK 37, which made Gradle ask every app for `compileSdk = 37`.
+
 ## 1.0.0
 
 - The first stable version. The engine is the one in 0.6.1.

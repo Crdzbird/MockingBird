@@ -82,8 +82,7 @@ engine.events.listen((event) {
 
 You also need the microphone permission. The
 [package README](packages/mockingbird/README.md) covers that and the common tasks,
-and the [Flutter guide](docs/flutter.md) covers everything. pub.dev still has
-version 0.1.0; this page describes the next release.
+and the [Flutter guide](docs/flutter.md) covers everything.
 
 ### Build the library for Go, Python and C
 

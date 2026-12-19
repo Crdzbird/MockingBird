@@ -22,7 +22,7 @@ it over `dart:ffi`. There are no platform channels.
 | Setting | Value |
 |---|---|
 | minSdk | 21 |
-| compileSdk | 37 |
+| compileSdk | 36 or newer, the default in Flutter 3.50 |
 | NDK | r28 or newer; the plugin pins r30 |
 | Android Gradle plugin | 9.1 or newer, with or without built-in Kotlin |
 | ABIs | arm64-v8a, x86_64 |

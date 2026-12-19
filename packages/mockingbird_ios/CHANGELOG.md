@@ -1,3 +1,7 @@
+## 1.0.1
+
+- Version bump to match the other packages; nothing changes here.
+
 ## 1.0.0
 
 - The first stable version. The engine is the one in 0.6.1.

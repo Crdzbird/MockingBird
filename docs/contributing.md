@@ -127,14 +127,15 @@ and commit the result; CI fails when the copies drift.
 
 ## The Flutter packages and pub.dev
 
-The plugin is eight packages. Six are on pub.dev, at version 0.1.0 only:
+The plugin is eight packages, all on pub.dev:
 [mockingbird](https://pub.dev/packages/mockingbird),
 [mockingbird_platform_interface](https://pub.dev/packages/mockingbird_platform_interface),
 [mockingbird_android](https://pub.dev/packages/mockingbird_android),
 [mockingbird_ios](https://pub.dev/packages/mockingbird_ios),
-[mockingbird_macos](https://pub.dev/packages/mockingbird_macos) and
+[mockingbird_macos](https://pub.dev/packages/mockingbird_macos),
+[mockingbird_linux](https://pub.dev/packages/mockingbird_linux),
+[mockingbird_windows](https://pub.dev/packages/mockingbird_windows) and
 [mockingbird_web](https://pub.dev/packages/mockingbird_web).
-`mockingbird_linux` and `mockingbird_windows` are not published.
 
 In this repository they form a pub workspace (the `pubspec.yaml` at the root),
 so `flutter pub get` anywhere in it resolves them against each other while their
@@ -163,11 +164,11 @@ version. Additions, new event types included, need a minor one.
 3. Rebuild the WebAssembly, as [building.md](building.md#building-for-the-web)
    describes, and run `scripts/sync_native.sh`.
 4. Run `dart pub publish --dry-run` in each package.
+   CI also builds an untouched new app with `scripts/build_new_app.sh`, because
+   the example sets SDK versions that a new app does not.
 5. Publish in dependency order: `mockingbird_platform_interface`; then
    `mockingbird_android`, `mockingbird_ios`, `mockingbird_macos`,
    `mockingbird_linux`, `mockingbird_windows` and `mockingbird_web`; then
    `mockingbird`. Each one must be visible on pub.dev before the packages that
    depend on it are uploaded.
-6. Tag the commit `vX.Y.Z`, create a GitHub release from the changelog, and update
-   the version named in the root README's Flutter section and in
-   [the section above](#the-flutter-packages-and-pubdev).
+6. Tag the commit `vX.Y.Z` and create a GitHub release from the changelog.
